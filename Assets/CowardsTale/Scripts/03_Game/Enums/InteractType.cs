@@ -1,7 +1,7 @@
 public enum InteractType
 {
     None = 0,
-    Talk = 1,
+    Dialogue = 1,
     PickUp = 2,
     Open = 3,
     Close = 4,
