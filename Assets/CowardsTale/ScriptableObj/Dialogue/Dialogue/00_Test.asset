@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65876b6e155a5db4dab4506c33176ac1, type: 3}
+  m_Name: 00_Test
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  dialogueArray:
+  - dialogueText: Hi
+    characterData: {fileID: 11400000, guid: 0979b908779d43a40a53bf8ba111087b, type: 2}
+    backgroundImage: {fileID: 0}
+    emotionType: 0
+    speakerPosition: 0
+    speakerEffect: 0
+    clearCharacters: 0
+    characterCommands:
+    - action: 0
+      position: 0
+      characterData: {fileID: 0}
+      emotionType: 0
+  - dialogueText: Um..
+    characterData: {fileID: 11400000, guid: 561faf7de1fae7248be02a0130eb5a3f, type: 2}
+    backgroundImage: {fileID: 0}
+    emotionType: 0
+    speakerPosition: 0
+    speakerEffect: 0
+    clearCharacters: 0
+    characterCommands: []
+  choiceArray: []
+  nextNode: {fileID: 0}

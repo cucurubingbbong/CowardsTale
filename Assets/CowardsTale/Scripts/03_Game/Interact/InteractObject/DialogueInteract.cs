@@ -12,9 +12,10 @@ public class DialogueInteract : MonoBehaviour, IInteractable
     public string ActionText { get; private set; }
 
     [field: SerializeField]
-    public DialogueData InteractDialogueData {get; private set;}= null;
+    public DialogueNode InteractDialogueNode {get; private set;}
     public void Interact()
     {
         UIManager.Instance.Show("Dialogue");
+        EventBus.Publish<DialogueNode>(InteractDialogueNode);
     }
 }
