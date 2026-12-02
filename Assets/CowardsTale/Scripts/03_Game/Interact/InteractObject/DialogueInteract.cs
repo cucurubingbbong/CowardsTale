@@ -16,6 +16,7 @@ public class DialogueInteract : MonoBehaviour, IInteractable
     public void Interact()
     {
         UIManager.Instance.Show("Dialogue");
+        InputManager.Instance.CurrentState = InputState.UI;
         EventBus.Publish<DialogueNode>(InteractDialogueNode);
     }
 }

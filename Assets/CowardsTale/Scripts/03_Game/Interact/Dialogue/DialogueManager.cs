@@ -16,6 +16,8 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private Image backgroundImage;
+
+    // 선택 패널 넣고 선택지 나올때만 패널 껐다 켰다 하기
     [SerializeField] private Button[] choiceButtons = new Button[3];
 
     [Header("캐릭터 연출 설정")]
@@ -32,11 +34,13 @@ public class DialogueManager : MonoBehaviour
     private void OnEnable()
     {
         EventBus.Subscribe<DialogueNode>(StartDialogue);
+        InputManager.Instance.OnDialogueInput += NextDialogue;
     }
 
     private void OnDisable()
     {
         EventBus.Unsubscribe<DialogueNode>(StartDialogue);
+        InputManager.Instance.OnDialogueInput -= NextDialogue;
     }
 
     private void InitCharData(CharacterData characterData)
@@ -90,7 +94,7 @@ public class DialogueManager : MonoBehaviour
         {
             button.gameObject.SetActive(false);
         }
-
+        InputManager.Instance.CurrentState = InputState.Game;
         UIManager.Instance.Hide("Dialogue");
     }
 

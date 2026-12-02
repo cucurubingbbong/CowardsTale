@@ -71,6 +71,8 @@ public class InputManager : Singleton<InputManager>
 
     public event Action OnInterectInput;
 
+    public event Action OnDialogueInput;
+
     /// <summary>
     /// 현재 입력 상태를 가져오거나 변경합니다.
     /// </summary>
@@ -94,6 +96,10 @@ public class InputManager : Singleton<InputManager>
     /// </summary>
     private void Update()
     {
+        if(m_currentState == InputState.UI)
+        {
+            if(Input.GetMouseButtonDown(0)) OnDialogueInput?.Invoke();
+        }
         if (m_currentState != InputState.Game)
             return;
         UpdateInterectInput();

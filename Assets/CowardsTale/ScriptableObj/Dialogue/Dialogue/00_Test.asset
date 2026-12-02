@@ -15,23 +15,35 @@ MonoBehaviour:
   dialogueArray:
   - dialogueText: Hi
     characterData: {fileID: 11400000, guid: 0979b908779d43a40a53bf8ba111087b, type: 2}
-    backgroundImage: {fileID: 0}
+    backgroundImage: {fileID: -8894378161134838276, guid: 673a6f0cd47c5774681d78517f9b05f6, type: 3}
     emotionType: 0
-    speakerPosition: 0
+    speakerPosition: 1
     speakerEffect: 0
     clearCharacters: 0
     characterCommands:
     - action: 0
-      position: 0
-      characterData: {fileID: 0}
+      position: 2
+      characterData: {fileID: 11400000, guid: 561faf7de1fae7248be02a0130eb5a3f, type: 2}
       emotionType: 0
   - dialogueText: Um..
     characterData: {fileID: 11400000, guid: 561faf7de1fae7248be02a0130eb5a3f, type: 2}
-    backgroundImage: {fileID: 0}
+    backgroundImage: {fileID: -8894378161134838276, guid: 673a6f0cd47c5774681d78517f9b05f6, type: 3}
     emotionType: 0
-    speakerPosition: 0
-    speakerEffect: 0
+    speakerPosition: 2
+    speakerEffect: 1
     clearCharacters: 0
     characterCommands: []
+  - dialogueText: Goodbye
+    characterData: {fileID: 11400000, guid: 561faf7de1fae7248be02a0130eb5a3f, type: 2}
+    backgroundImage: {fileID: -8894378161134838276, guid: 673a6f0cd47c5774681d78517f9b05f6, type: 3}
+    emotionType: 0
+    speakerPosition: 2
+    speakerEffect: 0
+    clearCharacters: 0
+    characterCommands:
+    - action: 1
+      position: 2
+      characterData: {fileID: 11400000, guid: 561faf7de1fae7248be02a0130eb5a3f, type: 2}
+      emotionType: 0
   choiceArray: []
   nextNode: {fileID: 0}

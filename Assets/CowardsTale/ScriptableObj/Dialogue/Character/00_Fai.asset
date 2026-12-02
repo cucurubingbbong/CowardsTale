@@ -16,4 +16,4 @@ MonoBehaviour:
   characterType: 1
   charImgDataArray:
   - emotionType: 0
-    charImg: {fileID: 0}
+    charImg: {fileID: -7226794585929221438, guid: 3a8b47d4ce7e5e348b1d07210c874d2f, type: 3}
