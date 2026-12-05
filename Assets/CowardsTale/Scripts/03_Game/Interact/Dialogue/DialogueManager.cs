@@ -16,8 +16,7 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private Image backgroundImage;
-
-    // 선택 패널 넣고 선택지 나올때만 패널 껐다 켰다 하기
+    [SerializeField] private GameObject choicePanel;
     [SerializeField] private Button[] choiceButtons = new Button[3];
 
     [Header("캐릭터 연출 설정")]
@@ -56,6 +55,7 @@ public class DialogueManager : MonoBehaviour
         currentNode = node;
         index = 0;
         typeisEnd = true;
+        choicePanel.gameObject.SetActive(false);
 
         // 이전 대화의 캐릭터 초기화
         if (m_characterStage != null)
@@ -153,6 +153,7 @@ public class DialogueManager : MonoBehaviour
         currentNode = nextNode;
         index = 0;
         typeisEnd = true;
+        choicePanel.gameObject.SetActive(false);
 
         if (currentNode.dialogueArray != null && currentNode.dialogueArray.Length > 0)
         {
@@ -226,6 +227,7 @@ public class DialogueManager : MonoBehaviour
     {
         if (currentNode.hasChoices)
         {
+            choicePanel.gameObject.SetActive(true);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (i < currentNode.choiceArray.Length)
@@ -266,6 +268,7 @@ public class DialogueManager : MonoBehaviour
                 currentNode = nextNode;
                 index = 0;
                 typeisEnd = true;
+                choicePanel.gameObject.SetActive(false);
                 DisplayDialogue(currentNode.dialogueArray[index]);
             }
             else
