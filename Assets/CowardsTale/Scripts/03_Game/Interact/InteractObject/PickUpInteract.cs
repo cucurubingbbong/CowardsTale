@@ -3,17 +3,28 @@ using UnityEngine;
 public class PickUpInteract : MonoBehaviour, IInteractable
 {
     [field: SerializeField]
-    public InteractType InteractType { get; private set; } = InteractType.Dialogue;
+    public InteractType InteractType { get; private set; } = InteractType.PickUp;
 
     [field: SerializeField]
     public Transform PromptAnchor { get; private set; }
 
     [field: SerializeField]
-    public string ActionText { get; private set; }
+    public string ActionText { get; private set; } = "줍기";
+
+    [SerializeField] private string itemId;
+    [SerializeField, Min(1)] private int amount = 1;
+
+    private bool collected;
 
     public void Interact()
     {
-        // DataManager의 플레이어 인벤토리 매니저에 상호작용하게 하기
-        // 필드 오브젝트 삭제?
+        if (collected)
+            return;
+
+        DataManager dataManager = DataManager.Instance;
+        if (dataManager == null || !dataManager.Inventory.TryAddItem(itemId, amount)) return;
+
+        collected = true;
+        Destroy(gameObject);
     }
 }

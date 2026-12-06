@@ -47,30 +47,37 @@ public class DialogueManager : MonoBehaviour
         characterData.Init();
     }
 
+    private void EnterNode(DialogueNode node)
+    {
+        if (node == null || node.dialogueArray == null || node.dialogueArray.Length == 0)
+        {
+            Debug.LogWarning($"재생할 대사가 없습니다. 노드: {(node != null ? node.name : "없음")}", this);
+            EndDialogue();
+            return;
+        }
+
+        currentNode = node;
+        index = 0;
+        typeisEnd = true;
+        choicePanel.SetActive(false);
+        DisplayDialogue(node.dialogueArray[0]);
+    }
+
     /// <summary>
     /// 대화 시작
     /// </summary>
     private void StartDialogue(DialogueNode node)
     {
-        currentNode = node;
-        index = 0;
-        typeisEnd = true;
-        choicePanel.gameObject.SetActive(false);
-
-        // 이전 대화의 캐릭터 초기화
-        if (m_characterStage != null)
+        if (nameText == null || dialogueText == null || backgroundImage == null || choicePanel == null)
         {
-            m_characterStage.ClearCharacters();
+            Debug.LogError("대화 UI의 이름, 본문, 배경 또는 선택지 패널 연결이 누락됐습니다.", this);
+            EndDialogue();
+            return;
         }
 
-        if (currentNode != null && currentNode.dialogueArray.Length > 0)
-        {
-            DisplayDialogue(currentNode.dialogueArray[index]);
-        }
-        else
-        {
-            Debug.LogWarning("노드가 설정되지 않았거나 대사 배열이 비어 있습니다.");
-        }
+        if (m_characterStage != null) m_characterStage.ClearCharacters();
+
+        EnterNode(node);
     }
 
     private void EndDialogue()
@@ -141,29 +148,14 @@ public class DialogueManager : MonoBehaviour
     /// </summary>
     private void NextNode()
     {
-        DialogueNode nextNode = currentNode.GetNextNode();
-
-        if (nextNode == null)
+        DialogueNode next = currentNode != null ? currentNode.GetNextNode() : null;
+        if (next == null)
         {
-            Debug.LogWarning("다음 노드가 없습니다.");
-            EndDialogue();
+            EndDialogue(); // 마지막 노드의 정상 종료
             return;
         }
 
-        currentNode = nextNode;
-        index = 0;
-        typeisEnd = true;
-        choicePanel.gameObject.SetActive(false);
-
-        if (currentNode.dialogueArray != null && currentNode.dialogueArray.Length > 0)
-        {
-            DisplayDialogue(currentNode.dialogueArray[index]);
-        }
-        else
-        {
-            Debug.LogWarning("다음 노드의 대사 배열이 비어 있습니다.");
-            EndDialogue();
-        }
+        EnterNode(next);
     }
 
     /// <summary>
@@ -171,27 +163,15 @@ public class DialogueManager : MonoBehaviour
     /// </summary>
     private void DisplayDialogue(DialogueData data)
     {
-        if (!data.characterData.IsInit) data.characterData.Init();
-
-        nameText.text = data.characterData.characterName;
+        CharacterData speaker = data.characterData;
+        nameText.text = speaker != null ? speaker.characterName : string.Empty;
         backgroundImage.sprite = data.backgroundImage;
 
-        // 현재 대사의 캐릭터 연출 적용
-        if (m_characterStage != null)
-        {
-            m_characterStage.ApplyDialogue(data);
-        }
-        else
-        {
-            Debug.LogWarning("캐릭터 연출 컴포넌트가 설정되지 않았습니다.");
-        }
+        if (m_characterStage != null) m_characterStage.ApplyDialogue(data);
 
-        if (typingCoroutine != null)
-        {
-            StopCoroutine(typingCoroutine);
-        }
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
 
-        typingCoroutine = StartCoroutine(TypeText(data.dialogueText));
+        typingCoroutine = StartCoroutine(TypeText(data.dialogueText ?? string.Empty));
     }
 
     /// <summary>
@@ -260,22 +240,13 @@ public class DialogueManager : MonoBehaviour
     /// <param name="choiceIndex">선택된 선택지의 인덱스</param>
     private void OnChoiceSelected(int choiceIndex)
     {
-        if (currentNode.hasChoices && choiceIndex < currentNode.choiceArray.Length)
-        {
-            DialogueNode nextNode = currentNode.choiceArray[choiceIndex].nextNode;
-            if (nextNode != null)
-            {
-                currentNode = nextNode;
-                index = 0;
-                typeisEnd = true;
-                choicePanel.gameObject.SetActive(false);
-                DisplayDialogue(currentNode.dialogueArray[index]);
-            }
-            else
-            {
-                Debug.LogWarning("선택지에 연결된 다음 노드가 없습니다.");
-            }
-        }
+        if (currentNode == null || !currentNode.hasChoices) return;
+
+        ChoiceData[] choices = currentNode.choiceArray;
+
+        if (choiceIndex < 0 || choiceIndex >= choices.Length) return;
+
+        EnterNode(choices[choiceIndex].nextNode);
     }
 
     // 스킵 기능은 추후 추가
