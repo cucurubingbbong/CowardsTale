@@ -7,4 +7,6 @@ public enum InteractType
     Close = 4,
     Use = 5,
     Examine = 6,
+
+    Battle = 7,
 }
