@@ -1,9 +1,11 @@
+/// <summary>
+/// 공격 커맨드
+/// </summary>
 public class AttackCommand : IBattleCommand
 {
-    public BattleActionResult Execute(BattleTurn turn)
+    public BattleActionResolvedEvent Execute(BattleActionContext argContext)
     {
-        if (!turn.CanClash) return BattleActionResult.OneSidedAttack;
-        turn.SpendEnemyAtb();
-        return BattleActionResult.Clash;
+        BattleEffectResult _effect = argContext.ResolveAttack(argContext.Actor.BaseAttack);
+        return new BattleActionResolvedEvent(_effect);
     }
 }

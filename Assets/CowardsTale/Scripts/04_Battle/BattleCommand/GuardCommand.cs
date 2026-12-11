@@ -1,8 +1,13 @@
+/// <summary>
+/// 방어 커맨드
+/// </summary>
 public class GuardCommand : IBattleCommand
 {
-    public BattleActionResult Execute(BattleTurn turn)
+    public BattleActionResolvedEvent Execute(BattleActionContext argContext)
     {
-        turn.BeginGuard();
-        return BattleActionResult.Guard;
+        BattleUnit _actor = argContext.Actor;
+        _actor.BeginGuard();
+
+        return new BattleActionResolvedEvent(new BattleEffectResult(BattleActionResult.Guard, _actor, _actor));
     }
 }
