@@ -11,6 +11,9 @@ public class BattleManager : MonoBehaviour
     /// </summary>
     [SerializeField] private SkillData m_enemySkill;
 
+    /// <summary>플레이어 공격의 합 연출</summary>
+    [SerializeField] private BattleClashView m_clashView;
+
     private readonly AttackCommand m_attack = new();
 
     private readonly GuardCommand m_guard = new();
@@ -69,21 +72,29 @@ public class BattleManager : MonoBehaviour
         return _command;
     }
 
+    /// <summary>플레이어 행동 정산 후 합 연출 시작</summary>
+    /// <param name="argCommand">선택한 행동</param>
     internal void ResolvePlayerAction(IBattleCommand argCommand)
     {
         m_state = BattleState.Resolving;
 
+        // 플레이어 시점의 공격 대상과 효과 결과
         BattleActionContext _context = new BattleActionContext(Turn, true);
         BattleActionResolvedEvent _result = argCommand.Execute(_context);
 
         Turn.FinishPlayerAction();
         EventBus.Publish(_result);
 
+        if (m_clashView != null) m_clashView.Play(_result);
+
         CheckReadyUnits();
     }
 
+    /// <summary>연출 종료 후 행동권과 다음 전투 상태 갱신</summary>
     internal void CheckReadyUnits()
     {
+        if (m_clashView != null && m_clashView.IsPlaying) return;
+
         if (Turn.EnemyAtb >= BattleTurn.MaxAtb)
             ResolveEnemyAction();
 
