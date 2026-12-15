@@ -154,14 +154,69 @@ public sealed class BattleActionView : MonoBehaviour
     [SerializeField] private GameObject m_preview;
 
     /// <summary>
-    /// 마우스를 올린 동작 이름
+    /// 아군 이름 또는 선택한 동작
     /// </summary>
     [SerializeField] private TMP_Text m_previewName;
 
     /// <summary>
-    /// 선택한 슬롯과 공격 직전 ATB
+    /// 상대 슬롯과 스킬 이름
     /// </summary>
     [SerializeField] private TMP_Text m_previewSlot;
+
+    /// <summary>
+    /// 왼쪽 위력 또는 방어력 구분
+    /// </summary>
+    [SerializeField] private TMP_Text m_powerLabel;
+
+    /// <summary>
+    /// 아군의 사거리 또는 현재 체력
+    /// </summary>
+    [SerializeField] private TMP_Text m_playerInfo;
+
+    /// <summary>
+    /// 적의 공격 위력
+    /// </summary>
+    [SerializeField] private TMP_Text m_enemyPower;
+
+    /// <summary>
+    /// 적 기술의 추가 효과
+    /// </summary>
+    [SerializeField] private TMP_Text m_enemyInfo;
+
+    /// <summary>
+    /// 적 배치 순서별 초상화
+    /// </summary>
+    [SerializeField] private GameObject[] m_faces;
+
+    /// <summary>
+    /// 합과 일방공격 구분 그림
+    /// </summary>
+    [SerializeField] private Image m_symbol;
+
+    /// <summary>
+    /// 합 표시용 교차한 검
+    /// </summary>
+    [SerializeField] private Sprite m_crossed;
+
+    /// <summary>
+    /// 일방공격 표시용 검
+    /// </summary>
+    [SerializeField] private Sprite m_sword;
+
+    /// <summary>
+    /// 행동 예고 중인 슬롯 , 선택한 공격 대상과 별개
+    /// </summary>
+    private BattleSlot m_hoverSlot;
+
+    /// <summary>
+    /// 예약을 끝낸 시점의 대상 슬롯
+    /// </summary>
+    private BattleSlot m_intent;
+
+    /// <summary>
+    /// 수첩에서 선택한 슬롯 이름
+    /// </summary>
+    private string m_slotName;
 
     /// <summary>
     /// 합 유불리 또는 일방공격
@@ -169,7 +224,7 @@ public sealed class BattleActionView : MonoBehaviour
     [SerializeField] private TMP_Text m_judgement;
 
     /// <summary>
-    /// 첫 타의 위력 비교
+    /// 파이의 첫 타 위력 또는 방어력
     /// </summary>
     [SerializeField] private TMP_Text m_compare;
 
@@ -262,8 +317,11 @@ public sealed class BattleActionView : MonoBehaviour
     /// <param name="argBattle">행동과 유닛 정보</param>
     /// <param name="argSlotName">대상 슬롯 표시명</param>
     /// <param name="argSkill">장착 중인 스킬</param>
-    public void Repaint(BattleManager argBattle, string argSlotName, SkillData argSkill)
+    /// <param name="argIntent">앞선 예약 이후의 적 슬롯</param>
+    public void Repaint(BattleManager argBattle, string argSlotName, SkillData argSkill, BattleSlot argIntent)
     {
+        m_slotName = argSlotName;
+        m_intent = argIntent;
         m_battle = argBattle;
         m_selectedSkill = argSkill;
 
@@ -278,10 +336,9 @@ public sealed class BattleActionView : MonoBehaviour
         m_stat.SetText("공격력  {0}     방어력  {1}", _player.IsAttackPower(_player.IsBaseAttack), _player.IsDefense);
 
         // 앞에서 예약한 행동이 끝났을 때의 판정
-        float _atb = _turn.IsForecast(_turn.IsTarget);
-        bool _clash = _atb >= BattleTurn.m_clashStart;
+        float _atb = argIntent.IsAtb;
+        bool _clash = _atb >= BattleTurn.m_clashStart && _atb < BattleTurn.m_maxAtb;
         m_atb.text = $"{argSlotName}    예상 ATB  {Mathf.FloorToInt(_atb)}";
-        m_previewSlot.text = $"{argSlotName}    ATB {Mathf.FloorToInt(_atb)}";
 
         // 강타도 기본 공격과 같은 구간으로 판정
         string _mode = _clash ? "합" : "일방공격";
@@ -306,6 +363,58 @@ public sealed class BattleActionView : MonoBehaviour
         }
 
         if (m_pointed != null) DrawPreview();
+    }
+
+    /// <summary>
+    /// 적 슬롯에 마우스를 올렸을 때 대상과 공격 정보 표시
+    /// </summary>
+    /// <param name="argPlan">예약을 반영한 전투 정보</param>
+    /// <param name="argIndex">커서 아래 슬롯 순서</param>
+    /// <param name="argName">슬롯 이름</param>
+    public void ShowIntent(BattleTurn argPlan, int argIndex, string argName)
+    {
+        // 선택한 공격이나 슬롯은 그대로 유지
+        BattleUnit _player = argPlan.IsPlayerUnit;
+        BattleSlot _slot = argPlan.IsSlots[argIndex];
+        m_pointed = null;
+        ShowEnemy(_slot, argName);
+        m_previewName.text = "파이";
+        m_playerInfo.text = _player.IsGuarding ? "방어 중" : $"체력  {_player.IsHp} / {_player.IsMaxHp}";
+        m_powerLabel.text = "방어력";
+        m_compare.SetText("{0}", _player.IsDefense);
+        m_symbol.sprite = m_sword;
+        m_judgement.color = m_damage.color;
+        m_judgement.text = "행동 예고";
+        m_hoverSlot = _slot;
+        RefreshIntent();
+        if (argPlan.IsOver || !_slot.IsOwner.IsAlive) ShowBlocked("행동 취소", "앞선 예약 확인");
+    }
+
+    /// <summary>
+    /// 충전 중에도 정보 창과 같은 ATB 표시
+    /// </summary>
+    internal void RefreshIntent()
+    {
+        if (m_hoverSlot == null) return;
+        m_damage.SetText("ATB  {0} / {1}", Mathf.FloorToInt(m_hoverSlot.IsAtb), BattleTurn.m_maxAtb);
+    }
+
+    /// <summary>
+    /// 오른쪽에 적의 스킬과 추가 효과 표시
+    /// </summary>
+    /// <param name="argSlot">예측할 적 슬롯</param>
+    /// <param name="argName">슬롯 이름</param>
+    private void ShowEnemy(BattleSlot argSlot, string argName)
+    {
+        m_preview.SetActive(true);
+        for (int _i = 0; _i < m_faces.Length; _i++) m_faces[_i].SetActive(_i == argSlot.IsEnemyIndex);
+
+        // 스킬을 넣지 않은 슬롯은 기본 공격
+        SkillData _skill = argSlot.IsSkill;
+        string _buff = _skill != null ? _skill.IsBuffInfo : string.Empty;
+        m_previewSlot.text = $"{argName}   {argSlot.IsName}";
+        m_enemyPower.SetText("{0}", argSlot.IsPower);
+        m_enemyInfo.text = string.IsNullOrEmpty(_buff) ? "단일 공격" : _buff;
     }
 
     /// <summary>
@@ -342,8 +451,13 @@ public sealed class BattleActionView : MonoBehaviour
         BattleTurn _turn = m_battle.IsTurn;
         AttackCommand _attack = m_pointed as AttackCommand;
         int _range = _attack != null ? _attack.IsRange : m_selectedSkill.IsRange;
-        m_preview.SetActive(true);
+        m_hoverSlot = null;
+        ShowEnemy(m_intent, m_slotName);
         m_previewName.text = _attack != null ? _attack.IsName : m_selectedSkill.IsSkillName;
+        m_powerLabel.text = "위력";
+        m_compare.text = "—";
+        m_symbol.sprite = m_sword;
+        m_playerInfo.text = _attack != null ? $"사거리  {_range}칸" : $"사거리  {_range}칸    마나 {m_selectedSkill.IsManaCost}";
         if (_turn.IsEnemyUnit == null || !_turn.IsEnemyUnit.IsAlive)
         {
             HidePreview();
@@ -377,12 +491,14 @@ public sealed class BattleActionView : MonoBehaviour
     /// <param name="argResult">선택한 공격의 예상 결과</param>
     private void ShowDamage(BattleActionResolvedEvent argResult)
     {
-        // 피해량이 0이어도 위력이 다르면 합 승패 구분
+        // 첫 타가 합이면 양쪽의 실제 판정 위력 표시
         BattleEffectResult _hit = argResult.IsMainEffect;
-        m_judgement.color = m_compare.color;
+        m_compare.SetText("{0}", _hit.IsValue);
+        m_judgement.color = m_damage.color;
         if (_hit.IsResult == BattleActionResult.Clash)
         {
-            m_compare.text = $"위력  {_hit.IsValue} 대 {_hit.IsCounterPower}";
+            m_symbol.sprite = m_crossed;
+            m_enemyPower.SetText("{0}", _hit.IsCounterPower);
             if (_hit.IsClashDraw) m_judgement.text = "합 무승부";
             else
             {
@@ -392,16 +508,7 @@ public sealed class BattleActionView : MonoBehaviour
         }
         else if (_hit.IsResult == BattleActionResult.OneSidedAttack)
         {
-            // 다음 공격까지만 유지되는 버프는 첫 타에만 적용
             m_judgement.text = "일방공격";
-            string _power = string.Empty;
-            foreach (BattleEffectResult _effect in argResult.IsEffects)
-            {
-                if (_effect.IsResult != BattleActionResult.OneSidedAttack) continue;
-                if (_power.Length > 0) _power += " + ";
-                _power += _effect.IsValue;
-            }
-            m_compare.text = $"위력  {_power}";
         }
         else
         {
@@ -409,8 +516,17 @@ public sealed class BattleActionView : MonoBehaviour
             return;
         }
 
-        if (argResult.IsDamage == 0) m_damage.text = "0";
-        else m_damage.text = _hit.IsClashLost ? $"내게  {argResult.IsDamage}" : $"적에게  {argResult.IsDamage}";
+        // 후속 타격은 첫 타와 위력이 다를 수 있음
+        if (m_pointed is AttackCommand && argResult.IsEffects.Count > 1)
+        {
+            string _power = _hit.IsValue.ToString();
+            for (int _i = 1; _i < argResult.IsEffects.Count; _i++)
+                _power += $" + {argResult.IsEffects[_i].IsValue}";
+            m_playerInfo.text = $"연속 공격   {_power}";
+        }
+
+        if (argResult.IsDamage == 0) m_damage.text = "피해 없음";
+        else m_damage.text = _hit.IsClashLost ? $"받는 피해  {argResult.IsDamage}" : $"주는 피해  {argResult.IsDamage}";
     }
 
     /// <summary>
@@ -422,8 +538,7 @@ public sealed class BattleActionView : MonoBehaviour
     {
         m_judgement.color = m_disadvantage;
         m_judgement.text = argReason;
-        m_compare.text = argHint;
-        m_damage.text = "—";
+        m_damage.text = argHint;
     }
 
     /// <summary>
@@ -432,6 +547,7 @@ public sealed class BattleActionView : MonoBehaviour
     public void HidePreview()
     {
         m_pointed = null;
+        m_hoverSlot = null;
         m_preview.SetActive(false);
     }
 

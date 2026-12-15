@@ -55,6 +55,30 @@ public sealed class SkillData : ScriptableObject
     public bool IsConfigured => m_effects.Count > 0 && !m_effects.Contains(null);
 
     /// <summary>
+    /// 슬롯에 표시할 공격 후 버프
+    /// </summary>
+    public string IsBuffInfo
+    {
+        get
+        {
+            // 첫 공격 뒤에 붙은 효과만 표시
+            for (int _i = 1; _i < m_effects.Count; _i++)
+                if (m_effects[_i] is BuffEffect _buff) return _buff.IsDescription;
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 합에서 이미 정산한 공격을 제외하고 후속 버프 적용
+    /// </summary>
+    /// <param name="argContext">합에서 이긴 적 기준의 행동 정보</param>
+    internal void ApplyAfterAttack(BattleActionContext argContext)
+    {
+        for (int _i = 1; _i < m_effects.Count; _i++)
+            if (m_effects[_i] is BuffEffect _buff) _buff.Apply(argContext);
+    }
+
+    /// <summary>
     /// 등록 순서대로 스킬 효과 적용
     /// </summary>
     /// <param name="argContext">시전자와 대상</param>

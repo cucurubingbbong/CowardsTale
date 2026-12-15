@@ -74,11 +74,14 @@ public sealed class BattleLogView : MonoBehaviour
 
         // 플레이어와 맞붙은 적의 순서
         string _enemy = $"슬라임 {(char)('A' + _turn.IsTarget.IsEnemyIndex)}";
+        // 적 행동이 끝나면 슬롯은 이미 다음 스킬로 변경된 상태
+        string _skill = _effect.IsSource != null ? _effect.IsSource.IsEffectName : null;
+        string _action = string.IsNullOrEmpty(_skill) ? "기본 공격" : _skill;
         string _line = _effect.IsResult switch
         {
             BattleActionResult.Guard => "파이  방어 준비",
-            BattleActionResult.GuardedEnemyAttack => $"{_enemy}의 공격 방어",
-            BattleActionResult.EnemyAttack => $"{_enemy}의 공격   파이 -{_damage}",
+            BattleActionResult.GuardedEnemyAttack => $"{_enemy}   {_action} 방어",
+            BattleActionResult.EnemyAttack => $"{_enemy}   {_action}   파이 -{_damage}",
             BattleActionResult.Clash when _effect.IsClashDraw => $"{_enemy}와 합 무승부",
             BattleActionResult.Clash when _effect.IsClashLost => $"합 패배   파이 -{_damage}",
             BattleActionResult.Clash => $"합 승리   {_enemy} -{_damage}",

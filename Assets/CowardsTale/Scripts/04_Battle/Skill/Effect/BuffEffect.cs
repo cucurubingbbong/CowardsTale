@@ -33,6 +33,30 @@ public sealed class BuffEffect : SkillEffect
     [SerializeField, Min(1)] private int m_turnCount = 1;
 
     /// <summary>
+    /// 슬롯에 표시할 능력치 , 적용량과 지속 시간
+    /// </summary>
+    public string IsDescription
+    {
+        get
+        {
+            // 버프 대상의 행동 기준
+            string _stat = m_stat switch
+            {
+                BuffStatType.Attack => "공격력",
+                BuffStatType.Defense => "방어력",
+                _ => "속도"
+            };
+            return m_duration switch
+            {
+                BuffDurationType.UntilNextAttack when m_stat == BuffStatType.Attack => $"다음 공격 위력 +{m_bonus}",
+                BuffDurationType.UntilNextAttack => $"다음 공격까지 {_stat} +{m_bonus}",
+                BuffDurationType.OwnerTurns => $"{m_turnCount}턴 동안 {_stat} +{m_bonus}",
+                _ => $"전투 종료까지 {_stat} +{m_bonus}"
+            };
+        }
+    }
+
+    /// <summary>
     /// 버프 적용
     /// </summary>
     /// <param name="argContext">시전자와 상대</param>

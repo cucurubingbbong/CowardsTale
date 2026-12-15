@@ -370,7 +370,7 @@ public sealed class BattleTurn
     /// <summary>
     /// 완충된 적 우선 , 없으면 다음 예약 한 번 정산
     /// </summary>
-    /// <param name="argEnemy">적의 행동</param>
+    /// <param name="argEnemy">슬롯에 스킬이 없는 경우의 기본 공격</param>
     /// <param name="argResult">정산한 행동의 결과</param>
     /// <param name="argPlayer">플레이어 행동인지</param>
     /// <returns>행동을 실행했는지 , 대상이 쓰러지면 남은 예약 취소</returns>
@@ -386,7 +386,8 @@ public sealed class BattleTurn
         {
             Aim(_next);
             BeginEnemyTurn();
-            argResult = argEnemy.Execute(new BattleActionContext(this, false));
+            IBattleCommand _command = _next.IsCommand ?? argEnemy;
+            argResult = _command.Execute(new BattleActionContext(this, false));
             EndEnemyTurn();
             return true;
         }
@@ -437,7 +438,11 @@ public sealed class BattleTurn
     }
 
     /// <summary>
-    /// 적 턴 종료
+    /// 적 턴 종료와 해당 슬롯의 다음 스킬 준비
     /// </summary>
-    public void EndEnemyTurn() => IsEnemyUnit.IsBuffs.EndOwnerTurn();
+    public void EndEnemyTurn()
+    {
+        IsEnemyUnit.IsBuffs.EndOwnerTurn();
+        IsTarget.Advance();
+    }
 }

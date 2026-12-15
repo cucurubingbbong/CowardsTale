@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37878236e2060124a87bed2838ae29e5, type: 3}
+  m_Name: SlimeRush
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  m_skillName: "\uBAB8\uD1B5\uBC15\uCE58\uAE30"
+  m_manaCost: 0
+  m_range: 0
+  m_effects:
+  - rid: 5279559423141609474
+  references:
+    version: 2
+    RefIds:
+    - rid: 5279559423141609474
+      type: {class: AttackEffect, ns: , asm: Assembly-CSharp}
+      data:
+        m_effectName: "\uBAB8\uD1B5\uBC15\uCE58\uAE30"
+        m_power: 8

@@ -56,13 +56,18 @@ public readonly struct BattleActionContext
         if (_isClash)
         {
             _result = BattleActionResult.Clash;
-            _counterPower = IsTarget.IsAttackPower(IsTarget.IsBaseAttack);
+            _counterPower = m_turn.IsTarget.IsPower;
 
             // 합 승자만 공격 , 무승부는 피해 없음
             if (_power > _counterPower) _damage = IsTarget.ApplyDamage(_power);
             else if (_power < _counterPower) _damage = IsActor.ApplyDamage(_counterPower);
 
             IsTarget.IsBuffs.FinishOwnerAttack();
+
+            // 적이 합에서 이긴 경우에만 공격 뒤의 버프 적용
+            SkillData _skill = m_turn.IsTarget.IsSkill;
+            if (_power < _counterPower && _skill != null)
+                _skill.ApplyAfterAttack(new BattleActionContext(m_turn, false));
             m_turn.EndEnemyTurn();
         }
         else if (_isPlayer)

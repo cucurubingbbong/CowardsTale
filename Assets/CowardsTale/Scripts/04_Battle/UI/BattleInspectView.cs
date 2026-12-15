@@ -21,6 +21,11 @@ public sealed class BattleInspectView : MonoBehaviour
         [SerializeField] internal TMP_Text m_name;
 
         /// <summary>
+        /// 현재 줄에 표시 중인 적 기술
+        /// </summary>
+        internal string m_skill;
+
+        /// <summary>
         /// 현재 수치와 최대치
         /// </summary>
         [SerializeField] private TMP_Text m_value;
@@ -112,12 +117,13 @@ public sealed class BattleInspectView : MonoBehaviour
     public void Show(BattleTurn argTurn, string argName, int argFirst, bool argBook)
     {
         IsFirstSlot = argFirst;
+        foreach (Gauge _row in m_rows) _row.m_skill = null;
         // 적의 두 슬롯은 체력과 능력치 공유
         bool _player = argFirst < 0;
         BattleUnit _unit = _player ? argTurn.IsPlayerUnit : argTurn.IsSlots[argFirst].IsOwner;
         m_name.text = argName;
         m_distance.text = _player ? "플레이어" : $"거리  {argTurn.IsDistance(_unit)}칸";
-        m_power.SetText("공격력   {0}", _unit.IsAttackPower(_unit.IsBaseAttack));
+        m_power.SetText(_player ? "공격력   {0}" : "기본 위력   {0}", _unit.IsAttackPower(_unit.IsBaseAttack));
         m_defense.SetText("방어력   {0}", _unit.IsDefense);
         m_hp.Repaint(_unit.IsHp, _unit.IsMaxHp);
         m_rows[0].m_fill.color = _player ? m_mana : m_rows[1].m_fill.color;
@@ -176,8 +182,15 @@ public sealed class BattleInspectView : MonoBehaviour
             m_slots[_i].interactable = _pick;
             m_selected[_i].enabled = _pick && argTurn.IsSlots[_index] == argTurn.IsTarget;
             if (_player) continue;
-            m_rows[_i].m_name.text = argSlots[_index].IsName;
-            m_rows[_i].Repaint(argTurn.IsSlots[_index].IsAtb, BattleTurn.m_maxAtb);
+            // 공격 대상 선택 중에는 예약 이후의 행동 표시
+            BattleSlot _slot = argTurn.IsSlots[_index];
+            string _skill = _slot.IsOwner.IsAlive ? _slot.IsName : "행동 취소";
+            if (m_rows[_i].m_skill != _skill)
+            {
+                m_rows[_i].m_skill = _skill;
+                m_rows[_i].m_name.text = $"{argSlots[_index].IsName}   {_skill}";
+            }
+            m_rows[_i].Repaint(_slot.IsAtb, BattleTurn.m_maxAtb);
         }
     }
 }

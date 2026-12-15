@@ -7,7 +7,29 @@ using UnityEngine;
 public class BattleManager : MonoBehaviour
 {
     /// <summary>
-    /// 적 스킬 , 비어 있으면 기본 공격
+    /// 적 한 마리의 슬롯별 스킬 순서
+    /// </summary>
+    [System.Serializable]
+    private class EnemyPattern
+    {
+        /// <summary>
+        /// 첫 번째 슬롯
+        /// </summary>
+        [SerializeField] internal SkillData[] m_first;
+
+        /// <summary>
+        /// 두 번째 슬롯
+        /// </summary>
+        [SerializeField] internal SkillData[] m_second;
+    }
+
+    /// <summary>
+    /// 적 배치 순서별 공격 패턴
+    /// </summary>
+    [SerializeField] private EnemyPattern[] m_patterns;
+
+    /// <summary>
+    /// 슬롯에 패턴이 없을 때 쓸 적 스킬
     /// </summary>
     [SerializeField] private SkillData m_enemySkill;
 
@@ -114,12 +136,6 @@ public class BattleManager : MonoBehaviour
     public bool IsFinished => !m_clashView.IsPlaying && IsTurn.IsOver;
 
     /// <summary>
-    /// 적 스킬이 비어 있으면 기본 공격
-    /// </summary>
-    private IBattleCommand IsEnemyCommand => m_enemySkill != null && m_enemySkill.IsConfigured
-        ? IsSkillCommand(m_enemySkill) : m_attack;
-
-    /// <summary>
     /// 유닛별 체력과 슬롯별 ATB 초기화
     /// </summary>
     private void Awake()
@@ -131,12 +147,35 @@ public class BattleManager : MonoBehaviour
         {
             // 체력과 버프는 적마다 독립
             BattleUnit _slime = new BattleUnit(m_slimePower, 0, _speed, m_slimeHp, 0, m_clashView.IsEnemyCell(_i));
-            _slots[_i * 2] = new BattleSlot(_slime, _i, m_startAtb[_i].x);
-            _slots[_i * 2 + 1] = new BattleSlot(_slime, _i, m_startAtb[_i].y, m_slotSpeed.y / _speed);
+            EnemyPattern _pattern = m_patterns != null && _i < m_patterns.Length ? m_patterns[_i] : null;
+            _slots[_i * 2] = new BattleSlot(_slime, _i, m_startAtb[_i].x, 1f, IsPattern(_pattern?.m_first));
+            _slots[_i * 2 + 1] = new BattleSlot(_slime, _i, m_startAtb[_i].y, m_slotSpeed.y / _speed,
+                IsPattern(_pattern?.m_second));
         }
         // 발 위치 기준으로 시작 칸 설정
         BattleUnit _player = new BattleUnit(10, 0, m_playerSpeed, m_playerHp, m_playerMana, m_clashView.IsPlayerCell);
         IsTurn = new BattleTurn(_player, m_playerAtb, _slots);
+    }
+
+    /// <summary>
+    /// 슬롯에 등록한 순서대로 스킬 명령 연결
+    /// </summary>
+    /// <param name="argSkills">슬롯의 스킬 목록</param>
+    /// <returns>반복할 명령 , 비어 있으면 공통 적 스킬 또는 기본 공격</returns>
+    private SkillCommand[] IsPattern(SkillData[] argSkills)
+    {
+        if (argSkills == null || argSkills.Length == 0)
+            return m_enemySkill != null && m_enemySkill.IsConfigured ? new[] { IsSkillCommand(m_enemySkill) } : null;
+
+        // 순서는 슬롯별로 관리 , 같은 스킬은 명령 공유
+        SkillCommand[] _commands = new SkillCommand[argSkills.Length];
+        for (int _i = 0; _i < argSkills.Length; _i++)
+        {
+            // 비어 있는 칸만 기본 공격으로 대체
+            SkillData _skill = argSkills[_i];
+            if (_skill != null && _skill.IsConfigured) _commands[_i] = IsSkillCommand(_skill);
+        }
+        return _commands;
     }
 
     /// <summary>
@@ -240,7 +279,7 @@ public class BattleManager : MonoBehaviour
         if (m_clashView.IsPlaying || IsTurn.IsOver) return;
 
         // 실제 행동만 기록과 연출에 전달
-        if (IsTurn.TryResolve(IsEnemyCommand, out BattleActionResolvedEvent _result, out bool _player))
+        if (IsTurn.TryResolve(m_attack, out BattleActionResolvedEvent _result, out bool _player))
         {
             m_state = BattleState.m_resolving;
             Present(_result, _player);
@@ -262,6 +301,25 @@ public class BattleManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 현재 예약을 모두 정산한 시점의 전투 정보
+    /// </summary>
+    /// <returns>다음 선택에 쓸 유닛과 슬롯의 복사본</returns>
+    internal BattleTurn IsPlan()
+    {
+        // 아직 선택 중인 행동만 미리 정산
+        BattleTurn _turn = new BattleTurn(IsTurn);
+        if (!IsInputReady) return _turn;
+        while (_turn.TryResolve(m_attack, out _, out _))
+        {
+            if (_turn.IsOver) break;
+        }
+        // 앞선 예약의 대상과 현재 고른 슬롯은 다를 수 있음
+        for (int _i = 0; _i < IsTurn.IsSlots.Count; _i++)
+            if (IsTurn.IsSlots[_i] == IsTurn.IsTarget) _turn.Aim(_turn.IsSlots[_i]);
+        return _turn;
+    }
+
+    /// <summary>
     /// 현재 예약 끝에 넣었을 때의 행동 결과
     /// </summary>
     /// <param name="argCommand">마우스를 올린 공격이나 스킬</param>
@@ -276,7 +334,7 @@ public class BattleManager : MonoBehaviour
         _turn.Reserve(argCommand);
         if (_turn.IsCount == _index) return null;
 
-        while (_turn.TryResolve(IsEnemyCommand, out BattleActionResolvedEvent _result, out bool _player))
+        while (_turn.TryResolve(m_attack, out BattleActionResolvedEvent _result, out bool _player))
         {
             if (_player && _turn.IsExecuted == _index + 1) return _result;
         }

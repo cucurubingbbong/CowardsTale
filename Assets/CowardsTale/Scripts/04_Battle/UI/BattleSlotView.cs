@@ -13,6 +13,11 @@ public sealed class BattleSlotView : MonoBehaviour
     [SerializeField] private TMP_Text m_name;
 
     /// <summary>
+    /// 이 슬롯이 다음에 사용할 기술
+    /// </summary>
+    [SerializeField] private TMP_Text m_skill;
+
+    /// <summary>
     /// 현재 ATB
     /// </summary>
     [SerializeField] private TMP_Text m_value;
@@ -30,7 +35,7 @@ public sealed class BattleSlotView : MonoBehaviour
     /// <summary>
     /// 연결선 끝 위치
     /// </summary>
-    public Vector3 IsPosition => transform.TransformPoint(Vector3.up * 24f);
+    public Vector3 IsPosition => transform.TransformPoint(Vector3.up * (((RectTransform)transform).rect.yMax + 4f));
 
     /// <summary>
     /// 슬롯에 마우스가 올라왔는지
@@ -46,6 +51,7 @@ public sealed class BattleSlotView : MonoBehaviour
     public void Repaint(BattleSlot argSlot, bool argSelected)
     {
         m_fill.enabled = argSelected;
+        m_skill.text = argSlot.IsOwner.IsAlive ? argSlot.IsName : "행동 취소";
         m_value.SetText("{0}", Mathf.FloorToInt(argSlot.IsAtb));
     }
 }

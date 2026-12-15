@@ -309,6 +309,7 @@ public sealed class BattleSelectionView : MonoBehaviour
         }
         CloseInfo();
         m_notice.alpha = 0f;
+        m_detail.HidePreview();
         m_menu = argMenu;
         m_actions.SetActive(argMenu == Menu.Action);
         m_plan.SetActive(argMenu == Menu.Action && IsPending);
@@ -387,11 +388,34 @@ public sealed class BattleSelectionView : MonoBehaviour
         }
 
         if (_book) m_detail.ShowPosition(IsTurn, argUnit, _view.IsName);
+        m_detail.HidePreview();
         m_info.Show(IsTurn, _view.IsName, _first, _book);
-        m_info.Repaint(IsTurn, m_slots, IsAiming);
+        m_info.Repaint(IsAiming && !_player ? m_battle.IsPlan() : IsTurn, m_slots, IsAiming);
         m_plan.SetActive(false);
         ShowStatus(_view);
         m_clash.Inspect(_view, _player, _book);
+    }
+
+    /// <summary>
+    /// 전장의 적 슬롯에 마우스를 올렸을 때 행동 예고
+    /// </summary>
+    /// <param name="argIndex">전장 슬롯 순서</param>
+    public void PreviewSlot(int argIndex)
+    {
+        if (m_clash.IsPlaying || m_battle.IsFinished || argIndex < 0 || argIndex >= m_slots.Length) return;
+
+        // 충전 중에는 실제 슬롯 , 예약 중에는 정산 이후의 슬롯
+        BattleTurn _plan = IsPending ? m_battle.IsPlan() : IsTurn;
+        m_detail.ShowIntent(_plan, argIndex, m_slots[argIndex].IsName);
+    }
+
+    /// <summary>
+    /// 적 정보 창의 슬롯에도 같은 행동 예고 표시
+    /// </summary>
+    /// <param name="argRow">정보 창의 위 , 아래 줄 순서</param>
+    public void PreviewInfoSlot(int argRow)
+    {
+        if (IsInspecting && m_info.IsFirstSlot >= 0) PreviewSlot(m_info.IsFirstSlot + argRow);
     }
 
     /// <summary>
@@ -402,7 +426,8 @@ public sealed class BattleSelectionView : MonoBehaviour
     {
         if (!IsInspecting || !IsAiming || m_info.IsFirstSlot < 0 || argRow < 0 || argRow > 1) return;
         Target(m_info.IsFirstSlot + argRow);
-        m_info.Repaint(IsTurn, m_slots, true);
+        m_info.Repaint(m_battle.IsPlan(), m_slots, true);
+        PreviewInfoSlot(argRow);
     }
 
     /// <summary>
@@ -421,6 +446,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     public void CloseInfo()
     {
         if (!IsInspecting) return;
+        m_detail.HidePreview();
         m_info.gameObject.SetActive(false);
         ShowStatus(null);
         m_plan.SetActive(m_menu == Menu.Action && IsPending);
@@ -450,11 +476,11 @@ public sealed class BattleSelectionView : MonoBehaviour
     private void Aim(int argIndex)
     {
         m_battle.Aim(IsTurn.IsSlots[argIndex]);
-        m_detail.Repaint(m_battle, m_slots[argIndex].IsName, m_smite);
-
-        // 선택한 슬롯만 밑줄 표시
+        // 예약으로 바뀐 스킬과 충전량을 수첩과 전장에 같이 표시
+        BattleTurn _plan = m_battle.IsPlan();
+        m_detail.Repaint(m_battle, m_slots[argIndex].IsName, m_smite, _plan.IsSlots[argIndex]);
         for (int _i = 0; _i < m_slots.Length; _i++)
-            m_slots[_i].Repaint(IsTurn.IsSlots[_i], _i == argIndex);
+            m_slots[_i].Repaint(_plan.IsSlots[_i], _i == argIndex);
     }
 
     /// <summary>
@@ -583,7 +609,11 @@ public sealed class BattleSelectionView : MonoBehaviour
             else
             {
                 m_info.Reveal(m_clash.IsInspectBlend);
-                if (!_ready || !m_wasReady) m_info.Repaint(IsTurn, m_slots, IsAiming);
+                if (!_ready || !m_wasReady)
+                {
+                    m_info.Repaint(IsTurn, m_slots, IsAiming);
+                    m_detail.RefreshIntent();
+                }
             }
         }
         m_wasReady = _ready;
@@ -738,6 +768,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     {
         if (m_detail != null && m_detail.IsGrid != null) m_detail.IsGrid.Selected -= Inspect;
         if (m_info != null && IsInspecting) CloseInfo();
+        if (m_detail != null) m_detail.HidePreview();
         if (m_clash != null) m_clash.Focus(false);
     }
 }
