@@ -136,6 +136,46 @@ public sealed class BattleTurn
     }
 
     /// <summary>
+    /// 행동 예측용 전투 상태 복사 , 같은 적의 슬롯은 체력과 버프 공유
+    /// </summary>
+    /// <param name="argTurn">현재 전투</param>
+    internal BattleTurn(BattleTurn argTurn)
+    {
+        IsPlayerUnit = new BattleUnit(argTurn.IsPlayerUnit);
+        IsPlayerAtb = argTurn.IsPlayerAtb;
+        IsRound = argTurn.IsRound;
+        IsRemainingActions = argTurn.IsRemainingActions;
+        IsMoved = argTurn.IsMoved;
+
+        // 적 한 마리당 한 번만 복사
+        var _enemies = new Dictionary<BattleUnit, BattleUnit>();
+        m_slots = new BattleSlot[argTurn.m_slots.Length];
+        for (int _i = 0; _i < m_slots.Length; _i++)
+        {
+            // 슬롯마다 충전량과 속도는 별도
+            BattleSlot _slot = argTurn.m_slots[_i];
+            if (!_enemies.TryGetValue(_slot.IsOwner, out BattleUnit _enemy))
+            {
+                _enemy = new BattleUnit(_slot.IsOwner);
+                _enemies.Add(_slot.IsOwner, _enemy);
+            }
+            m_slots[_i] = new BattleSlot(_slot, _enemy);
+            if (_slot == argTurn.IsTarget) IsTarget = m_slots[_i];
+        }
+        IsSlots = Array.AsReadOnly(m_slots);
+
+        // 예약한 대상도 복사한 슬롯으로 교체 , 방어는 대상 없음
+        IsCount = argTurn.IsCount;
+        for (int _i = IsExecuted; _i < IsCount; _i++)
+        {
+            // 실행 전인 행동만 복사
+            var _order = argTurn.m_orders[_i];
+            BattleSlot _target = _order.target == null ? null : m_slots[Array.IndexOf(argTurn.m_slots, _order.target)];
+            m_orders[_i] = (_order.command, _target);
+        }
+    }
+
+    /// <summary>
     /// 기존 단일 적 전투 초기화
     /// </summary>
     /// <param name="argPlayer">플레이어</param>
@@ -325,6 +365,48 @@ public sealed class BattleTurn
     {
         // 무기 공격만 동작별 충전량 적용
         return argCommand is AttackCommand _attack ? _attack.IsCharge : m_atbPerAction;
+    }
+
+    /// <summary>
+    /// 완충된 적 우선 , 없으면 다음 예약 한 번 정산
+    /// </summary>
+    /// <param name="argEnemy">적의 행동</param>
+    /// <param name="argResult">정산한 행동의 결과</param>
+    /// <param name="argPlayer">플레이어 행동인지</param>
+    /// <returns>행동을 실행했는지 , 대상이 쓰러지면 남은 예약 취소</returns>
+    internal bool TryResolve(IBattleCommand argEnemy, out BattleActionResolvedEvent argResult, out bool argPlayer)
+    {
+        argResult = default;
+        argPlayer = false;
+
+        // 동시에 찬 슬롯은 하나씩 실행
+        BattleSlot _next = IsNextEnemy();
+        if (_next == null || !IsPlayerUnit.IsAlive) return false;
+        if (_next.IsAtb >= m_maxAtb)
+        {
+            Aim(_next);
+            BeginEnemyTurn();
+            argResult = argEnemy.Execute(new BattleActionContext(this, false));
+            EndEnemyTurn();
+            return true;
+        }
+
+        if (IsExecuted >= IsCount) return false;
+
+        // 앞선 공격으로 대상이 쓰러진 경우
+        var _order = m_orders[IsExecuted];
+        if (_order.target != null && !_order.target.IsOwner.IsAlive)
+        {
+            UndoFrom(IsExecuted);
+            return false;
+        }
+
+        // 방어는 별도 공격 대상 없음
+        Aim(_order.target ?? _next);
+        argPlayer = true;
+        argResult = _order.command.Execute(new BattleActionContext(this, true));
+        FinishPlayerAction();
+        return true;
     }
 
     /// <summary>

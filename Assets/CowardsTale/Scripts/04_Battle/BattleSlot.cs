@@ -51,6 +51,14 @@ public sealed class BattleSlot
     }
 
     /// <summary>
+    /// 행동 예측용 슬롯 복사
+    /// </summary>
+    /// <param name="argSlot">현재 슬롯</param>
+    /// <param name="argOwner">예측에 쓸 적 유닛</param>
+    internal BattleSlot(BattleSlot argSlot, BattleUnit argOwner)
+        : this(argOwner, argSlot.IsEnemyIndex, argSlot.IsAtb, argSlot.m_speedRate) { }
+
+    /// <summary>
     /// 시간 경과 또는 플레이어 행동에 따른 충전
     /// </summary>
     /// <param name="argAmount">추가 충전량</param>

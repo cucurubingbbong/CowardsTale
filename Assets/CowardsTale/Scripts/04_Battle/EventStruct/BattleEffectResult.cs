@@ -34,6 +34,16 @@ public readonly struct BattleEffectResult
     public int IsCounterPower { get; }
 
     /// <summary>
+    /// 양쪽 위력이 같아서 합이 무승부인지
+    /// </summary>
+    public bool IsClashDraw => IsResult == BattleActionResult.Clash && IsValue == IsCounterPower;
+
+    /// <summary>
+    /// 합에서 시전자가 졌는지
+    /// </summary>
+    public bool IsClashLost => IsResult == BattleActionResult.Clash && IsValue < IsCounterPower;
+
+    /// <summary>
     /// 방어와 남은 체력을 반영한 실제 피해량
     /// </summary>
     public int IsDamage { get; }

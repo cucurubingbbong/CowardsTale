@@ -114,6 +114,12 @@ public class BattleManager : MonoBehaviour
     public bool IsFinished => !m_clashView.IsPlaying && IsTurn.IsOver;
 
     /// <summary>
+    /// 적 스킬이 비어 있으면 기본 공격
+    /// </summary>
+    private IBattleCommand IsEnemyCommand => m_enemySkill != null && m_enemySkill.IsConfigured
+        ? IsSkillCommand(m_enemySkill) : m_attack;
+
+    /// <summary>
     /// 유닛별 체력과 슬롯별 ATB 초기화
     /// </summary>
     private void Awake()
@@ -205,7 +211,7 @@ public class BattleManager : MonoBehaviour
     /// </summary>
     /// <param name="argSkill">사용할 스킬</param>
     /// <returns>재사용 가능한 명령</returns>
-    private SkillCommand IsSkillCommand(SkillData argSkill)
+    internal SkillCommand IsSkillCommand(SkillData argSkill)
     {
         // 처음 사용하는 스킬만 생성
         if (!m_skillCommands.TryGetValue(argSkill, out SkillCommand _command))
@@ -233,12 +239,11 @@ public class BattleManager : MonoBehaviour
     {
         if (m_clashView.IsPlaying || IsTurn.IsOver) return;
 
-        // 동시에 찬 슬롯은 하나씩 실행
-        BattleSlot _next = IsTurn.IsNextEnemy();
-        if (_next.IsAtb >= BattleTurn.m_maxAtb)
+        // 실제 행동만 기록과 연출에 전달
+        if (IsTurn.TryResolve(IsEnemyCommand, out BattleActionResolvedEvent _result, out bool _player))
         {
-            IsTurn.Aim(_next);
-            ResolveEnemyAction();
+            m_state = BattleState.m_resolving;
+            Present(_result, _player);
             return;
         }
 
@@ -252,49 +257,30 @@ public class BattleManager : MonoBehaviour
             IsTurn.BeginPlayerTurn();
         }
 
-        // 대상이 쓰러지면 미실행 예약 취소
-        if (IsTurn.IsExecuted < IsTurn.IsCount)
-        {
-            // 방어는 별도 공격 대상 없음
-            var _order = IsTurn.IsOrder(IsTurn.IsExecuted);
-            if (_order.target == null || _order.target.IsOwner.IsAlive)
-            {
-                IsTurn.Aim(_order.target ?? _next);
-                ResolvePlayerAction(_order.command);
-                return;
-            }
-            IsTurn.UndoFrom(IsTurn.IsExecuted);
-        }
-        IsTurn.Aim(_next);
+        IsTurn.Aim(IsTurn.IsNextEnemy());
         m_state = BattleState.m_playerInput;
     }
 
     /// <summary>
-    /// 예약한 플레이어 행동 한 번 정산
+    /// 현재 예약 끝에 넣었을 때의 행동 결과
     /// </summary>
-    /// <param name="argCommand">선택한 행동</param>
-    private void ResolvePlayerAction(IBattleCommand argCommand)
+    /// <param name="argCommand">마우스를 올린 공격이나 스킬</param>
+    /// <returns>해당 행동의 판정 , 예약하거나 실행할 수 없으면 null</returns>
+    internal BattleActionResolvedEvent? IsPreview(IBattleCommand argCommand)
     {
-        // 스킬과 기본 공격은 같은 대상과 판정 경로 사용
-        BattleActionResolvedEvent _result = argCommand.Execute(new BattleActionContext(IsTurn, true));
-        IsTurn.FinishPlayerAction();
-        Present(_result, true);
-    }
+        if (!IsInputReady || IsTurn.IsOver) return null;
 
-    /// <summary>
-    /// 완충된 적 슬롯 하나의 행동 정산
-    /// </summary>
-    private void ResolveEnemyAction()
-    {
-        m_state = BattleState.m_resolving;
-        IsTurn.BeginEnemyTurn();
+        // 현재 전투와 별개로 앞선 예약과 적 행동까지 정산
+        BattleTurn _turn = new BattleTurn(IsTurn);
+        int _index = _turn.IsCount;
+        _turn.Reserve(argCommand);
+        if (_turn.IsCount == _index) return null;
 
-        // 적 스킬이 비어 있으면 기본 공격
-        IBattleCommand _command = m_enemySkill != null && m_enemySkill.IsConfigured
-            ? IsSkillCommand(m_enemySkill) : m_attack;
-        BattleActionResolvedEvent _result = _command.Execute(new BattleActionContext(IsTurn, false));
-        IsTurn.EndEnemyTurn();
-        Present(_result, false);
+        while (_turn.TryResolve(IsEnemyCommand, out BattleActionResolvedEvent _result, out bool _player))
+        {
+            if (_player && _turn.IsExecuted == _index + 1) return _result;
+        }
+        return null;
     }
 
     /// <summary>

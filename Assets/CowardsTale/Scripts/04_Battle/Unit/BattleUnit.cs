@@ -97,6 +97,20 @@ public sealed class BattleUnit
     }
 
     /// <summary>
+    /// 행동 예측용 유닛 복사
+    /// </summary>
+    /// <param name="argUnit">현재 전투에 참여 중인 유닛</param>
+    internal BattleUnit(BattleUnit argUnit)
+        : this(argUnit.m_baseAttack, argUnit.m_baseDefense, argUnit.m_baseChargeSpeed,
+            argUnit.IsMaxHp, argUnit.IsMaxMana, argUnit.IsCell)
+    {
+        IsHp = argUnit.IsHp;
+        IsMana = argUnit.IsMana;
+        IsGuarding = argUnit.IsGuarding;
+        IsBuffs.CopyFrom(argUnit.IsBuffs);
+    }
+
+    /// <summary>
     /// 버프 적용 후 공격 위력 계산
     /// </summary>
     /// <param name="argPower">버프 적용 전 위력</param>

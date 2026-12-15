@@ -339,16 +339,10 @@ public sealed class BattleClashView : MonoBehaviour
     {
         if (!isActiveAndEnabled || IsPlaying || argAction.IsEffects.Count == 0) return;
         m_enemy = m_enemies[argEnemyIndex];
-        m_effect = argAction.IsEffects[0];
+        m_effect = argAction.IsMainEffect;
         m_playerAction = argPlayer;
-        m_damage = 0;
+        m_damage = argAction.IsDamage;
 
-        // 다단 공격 피해량 합산 , 합 연출 우선
-        foreach (BattleEffectResult _effect in argAction.IsEffects)
-        {
-            m_damage += _effect.IsDamage;
-            if (_effect.IsResult == BattleActionResult.Clash) m_effect = _effect;
-        }
         if (!IsConfigured)
         {
             Debug.LogWarning("합 연출의 유닛과 카메라, 효과 연결을 확인해 주세요.", this);
@@ -477,7 +471,7 @@ public sealed class BattleClashView : MonoBehaviour
     {
         // 합 패배 시 시전자에게 피해 표시
         bool _onPlayer = !m_playerAction || m_effect.IsResult == BattleActionResult.Guard
-            || (IsClash && m_effect.IsCounterPower > m_effect.IsValue);
+            || m_effect.IsClashLost;
         Vector3 _point = _onPlayer ? m_player.IsPosition : m_enemy.IsPosition;
         if (!m_hitText.gameObject.activeSelf)
         {
@@ -486,7 +480,7 @@ public sealed class BattleClashView : MonoBehaviour
             {
                 BattleActionResult.Guard => "방어",
                 BattleActionResult.GuardedEnemyAttack => "막기",
-                BattleActionResult.Clash => m_damage == 0 ? "합  무승부" : $"합  -{m_damage}",
+                BattleActionResult.Clash => m_effect.IsClashDraw ? "합  무승부" : $"합  -{m_damage}",
                 _ => $"-{m_damage}"
             };
         }

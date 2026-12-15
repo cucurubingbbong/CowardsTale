@@ -64,6 +64,18 @@ public sealed class BuffController
     }
 
     /// <summary>
+    /// 행동 예측용 버프와 만료 시점 복사
+    /// </summary>
+    /// <param name="argSource">현재 유닛의 버프</param>
+    internal void CopyFrom(BuffController argSource)
+    {
+        m_ownerTurn = argSource.m_ownerTurn;
+        m_isOwnerTurn = argSource.m_isOwnerTurn;
+        m_buffs.Clear();
+        m_buffs.AddRange(argSource.m_buffs);
+    }
+
+    /// <summary>
     /// 소유 유닛에게 버프 추가
     /// </summary>
     /// <param name="argStat">증가시킬 능력치</param>
