@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/CowardsTale/Scenes/03_Game.unity
     guid: da9cb2f9f119a78478dd3cd1fdf44335
+  - enabled: 1
+    path: Assets/CowardsTale/Scenes/04_Battle.unity
+    guid: e1c34e83b103c104f8146b85fd8aba6f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

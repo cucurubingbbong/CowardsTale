@@ -1,0 +1,1209 @@
+fileFormatVersion: 2
+guid: 59ae0c8c5f3fd6e4e89c9a4784686b0f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 790704805221514088
+    second: LeafSlime_0
+  - first:
+      213: 8649599180073421328
+    second: LeafSlime_1
+  - first:
+      213: -2215606271082832660
+    second: LeafSlime_2
+  - first:
+      213: -5182820394422967528
+    second: LeafSlime_3
+  - first:
+      213: -8451460504065262153
+    second: LeafSlime_4
+  - first:
+      213: 8695153115818187574
+    second: LeafSlime_5
+  - first:
+      213: 8252942077658746174
+    second: LeafSlime_6
+  - first:
+      213: 2675647568677516989
+    second: LeafSlime_7
+  - first:
+      213: 4752805598198093065
+    second: LeafSlime_8
+  - first:
+      213: -1565242603609507793
+    second: LeafSlime_9
+  - first:
+      213: -4794325957400205762
+    second: LeafSlime_10
+  - first:
+      213: 1335436138865511164
+    second: LeafSlime_11
+  - first:
+      213: 4057517908451180965
+    second: LeafSlime_12
+  - first:
+      213: 8481463008098791239
+    second: LeafSlime_13
+  - first:
+      213: 5192680752341260703
+    second: LeafSlime_14
+  - first:
+      213: -3998718911592872464
+    second: LeafSlime_15
+  - first:
+      213: -5130190036492341172
+    second: LeafSlime_16
+  - first:
+      213: 442333844601663983
+    second: LeafSlime_17
+  - first:
+      213: -7837380459336081348
+    second: LeafSlime_18
+  - first:
+      213: -1386659886860871837
+    second: LeafSlime_19
+  - first:
+      213: -1529638160240961066
+    second: LeafSlime_20
+  - first:
+      213: 8386063485913036399
+    second: LeafSlime_21
+  - first:
+      213: 3977942169664944919
+    second: LeafSlime_22
+  - first:
+      213: 7508560493239788914
+    second: LeafSlime_23
+  - first:
+      213: 3539114285549305590
+    second: LeafSlime_24
+  - first:
+      213: -5077664507481759090
+    second: LeafSlime_25
+  - first:
+      213: 966263751031343617
+    second: LeafSlime_26
+  - first:
+      213: 5319936977303115532
+    second: LeafSlime_27
+  - first:
+      213: 1262224279054010723
+    second: LeafSlime_28
+  - first:
+      213: -1577484912766379575
+    second: LeafSlime_29
+  - first:
+      213: -6099853284824988390
+    second: LeafSlime_30
+  - first:
+      213: 3625872050609357262
+    second: LeafSlime_31
+  - first:
+      213: 1502804854345164225
+    second: LeafSlime_32
+  - first:
+      213: 2604917089559790152
+    second: LeafSlime_33
+  - first:
+      213: 338462377652638076
+    second: LeafSlime_34
+  - first:
+      213: -8892065771220020578
+    second: LeafSlime_35
+  - first:
+      213: -1581451575552942531
+    second: LeafSlime_36
+  - first:
+      213: -2884201552490710578
+    second: LeafSlime_37
+  - first:
+      213: 3179808028723048964
+    second: LeafSlime_38
+  - first:
+      213: -6338669810284539945
+    second: LeafSlime_39
+  - first:
+      213: -2797006301667728617
+    second: LeafSlime_40
+  - first:
+      213: -2397898235166638948
+    second: LeafSlime_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.503, y: 0.187}
+  spritePixelsToUnits: 390
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LeafSlime_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1209
+        height: 1234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86b3c6db4d529fa00800000000000000
+      internalID: 790704805221514088
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_1
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 1122
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a49c170ac890870800000000000000
+      internalID: 8649599180073421328
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_2
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 1110
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cecdaf1d5d59041e0800000000000000
+      internalID: -2215606271082832660
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_3
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1108
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 813e4cf9f4ce218b0800000000000000
+      internalID: -5182820394422967528
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_4
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 1100
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bd32f5037166ba80800000000000000
+      internalID: -8451460504065262153
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_5
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 1060
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63b59ff90b36ba870800000000000000
+      internalID: 8695153115818187574
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_6
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 1060
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3d49baf717588270800000000000000
+      internalID: 8252942077658746174
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_7
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 1070
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db6392b994fc12520800000000000000
+      internalID: 2675647568677516989
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_8
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 1044
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 905d517928b55f140800000000000000
+      internalID: 4752805598198093065
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_9
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 698
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f283c802524274ae0800000000000000
+      internalID: -1565242603609507793
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_10
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 642
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e36e9b371f1277db0800000000000000
+      internalID: -4794325957400205762
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_11
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 610
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfa4c45c71c688210800000000000000
+      internalID: 1335436138865511164
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_12
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 524
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a1c4034a033f4830800000000000000
+      internalID: 4057517908451180965
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_13
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 462
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74f285d4ba534b570800000000000000
+      internalID: 8481463008098791239
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_14
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 455
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f991f4bd1ab101840800000000000000
+      internalID: 5192680752341260703
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_15
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 447
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f5ced50652b188c0800000000000000
+      internalID: -3998718911592872464
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_16
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 451
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4030acb757edc8b0800000000000000
+      internalID: -5130190036492341172
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_17
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 242
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe17d9fb94c732600800000000000000
+      internalID: 442333844601663983
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 211
+        width: 5
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c306fa71ff70c3390800000000000000
+      internalID: -7837380459336081348
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_19
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 111
+        width: 32
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 367df530e2891cce0800000000000000
+      internalID: -1386659886860871837
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_20
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 134
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d994f79232a5cae0800000000000000
+      internalID: -1529638160240961066
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_21
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 86
+        width: 25
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6678b52f48416470800000000000000
+      internalID: 8386063485913036399
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_22
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 73
+        width: 30
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71bfce7c35d743730800000000000000
+      internalID: 3977942169664944919
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_23
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 79
+        width: 30
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 275e61e8cf3c33860800000000000000
+      internalID: 7508560493239788914
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_24
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 91
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fe3da111b57d1130800000000000000
+      internalID: 3539114285549305590
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_25
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 85
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82e0f678038889b0800000000000000
+      internalID: -5077664507481759090
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_26
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 91
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10a4f8713cbd86d00800000000000000
+      internalID: 966263751031343617
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_27
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 97
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c071e9f9e7634d940800000000000000
+      internalID: 5319936977303115532
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_28
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 81
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36943e35b42548110800000000000000
+      internalID: 1262224279054010723
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_29
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 57
+        width: 31
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c9950864d5ab1ae0800000000000000
+      internalID: -1577484912766379575
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_30
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 66
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a15c10081c7f85ba0800000000000000
+      internalID: -6099853284824988390
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_31
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 79
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec186995b6fa15230800000000000000
+      internalID: 3625872050609357262
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_32
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 79
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c5e9f58d090bd410800000000000000
+      internalID: 1502804854345164225
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_33
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 66
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8424e80aa46862420800000000000000
+      internalID: 2604917089559790152
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_34
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 49
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c71d1dd3db572b400800000000000000
+      internalID: 338462377652638076
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_35
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 47
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9255031b49099480800000000000000
+      internalID: -8892065771220020578
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_36
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 58
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e5fa1cb2e8d0ae0800000000000000
+      internalID: -1581451575552942531
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_37
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 55
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec9392b18f149f7d0800000000000000
+      internalID: -2884201552490710578
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_38
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 49
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 402f8f50e82f02c20800000000000000
+      internalID: 3179808028723048964
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_39
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 49
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7df4f7924658808a0800000000000000
+      internalID: -6338669810284539945
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_40
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 33
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 713e09a76990f29d0800000000000000
+      internalID: -2797006301667728617
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LeafSlime_41
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 35
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9c3b5d7244f8bed0800000000000000
+      internalID: -2397898235166638948
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LeafSlime_0: 790704805221514088
+      LeafSlime_1: 8649599180073421328
+      LeafSlime_10: -4794325957400205762
+      LeafSlime_11: 1335436138865511164
+      LeafSlime_12: 4057517908451180965
+      LeafSlime_13: 8481463008098791239
+      LeafSlime_14: 5192680752341260703
+      LeafSlime_15: -3998718911592872464
+      LeafSlime_16: -5130190036492341172
+      LeafSlime_17: 442333844601663983
+      LeafSlime_18: -7837380459336081348
+      LeafSlime_19: -1386659886860871837
+      LeafSlime_2: -2215606271082832660
+      LeafSlime_20: -1529638160240961066
+      LeafSlime_21: 8386063485913036399
+      LeafSlime_22: 3977942169664944919
+      LeafSlime_23: 7508560493239788914
+      LeafSlime_24: 3539114285549305590
+      LeafSlime_25: -5077664507481759090
+      LeafSlime_26: 966263751031343617
+      LeafSlime_27: 5319936977303115532
+      LeafSlime_28: 1262224279054010723
+      LeafSlime_29: -1577484912766379575
+      LeafSlime_3: -5182820394422967528
+      LeafSlime_30: -6099853284824988390
+      LeafSlime_31: 3625872050609357262
+      LeafSlime_32: 1502804854345164225
+      LeafSlime_33: 2604917089559790152
+      LeafSlime_34: 338462377652638076
+      LeafSlime_35: -8892065771220020578
+      LeafSlime_36: -1581451575552942531
+      LeafSlime_37: -2884201552490710578
+      LeafSlime_38: 3179808028723048964
+      LeafSlime_39: -6338669810284539945
+      LeafSlime_4: -8451460504065262153
+      LeafSlime_40: -2797006301667728617
+      LeafSlime_41: -2397898235166638948
+      LeafSlime_5: 8695153115818187574
+      LeafSlime_6: 8252942077658746174
+      LeafSlime_7: 2675647568677516989
+      LeafSlime_8: 4752805598198093065
+      LeafSlime_9: -1565242603609507793
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

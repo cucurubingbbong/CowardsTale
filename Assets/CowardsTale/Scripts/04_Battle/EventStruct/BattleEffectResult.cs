@@ -22,6 +22,11 @@ public readonly struct BattleEffectResult
     // 합에 참여한 상대의 공격 위력
     public readonly int CounterPower;
 
+    /// <summary>
+    /// 방어와 남은 체력을 반영한 실제 피해량
+    /// </summary>
+    public readonly int IsDamage;
+
     // 이 결과를 발생시킨 스킬 효과. 기본 행동은 null
     public readonly SkillEffect Source;
 
@@ -35,15 +40,17 @@ public readonly struct BattleEffectResult
     /// <param name="argSource">원본 스킬 효과</param>
     /// <param name="argTargetDefense">공격 당시 대상 방어력</param>
     /// <param name="argCounterPower">합 당시 상대 공격 위력</param>
+    /// <param name="argDamage">실제 피해량</param>
     public BattleEffectResult(BattleActionResult argResult, BattleUnit argActor,
         BattleUnit argTarget, int argValue = 0, SkillEffect argSource = null,
-        int argTargetDefense = 0, int argCounterPower = 0)
+        int argTargetDefense = 0, int argCounterPower = 0, int argDamage = 0)
     {
         Result = argResult;
         Actor = argActor;
         Target = argTarget;
         Value = argValue;
         Source = argSource;
+        IsDamage = argDamage;
         TargetDefense = argTargetDefense;
         CounterPower = argCounterPower;
     }

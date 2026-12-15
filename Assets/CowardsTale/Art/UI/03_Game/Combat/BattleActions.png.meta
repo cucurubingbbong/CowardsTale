@@ -1,0 +1,625 @@
+fileFormatVersion: 2
+guid: 0333fb61af50eef4aa0e4ea108bffdf1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7616159710966009139
+    second: BattleActions_0
+  - first:
+      213: 734251245374302109
+    second: BattleActions_1
+  - first:
+      213: 1142538087393666837
+    second: BattleActions_2
+  - first:
+      213: -3145401592283260166
+    second: BattleActions_3
+  - first:
+      213: 1991447617486588947
+    second: BattleActions_4
+  - first:
+      213: 8197490326568082629
+    second: BattleActions_5
+  - first:
+      213: -1656065823425092324
+    second: BattleActions_6
+  - first:
+      213: 7729358441583882013
+    second: BattleActions_7
+  - first:
+      213: -4944188603296171737
+    second: BattleActions_8
+  - first:
+      213: 8621079728908659690
+    second: BattleActions_9
+  - first:
+      213: -6132724772869744140
+    second: BattleActions_10
+  - first:
+      213: 811213061238782279
+    second: BattleActions_11
+  - first:
+      213: 3999024975786330834
+    second: BattleActions_12
+  - first:
+      213: 2912382931170933708
+    second: BattleActions_13
+  - first:
+      213: -5008349798541858852
+    second: BattleActions_14
+  - first:
+      213: -6224507854434778759
+    second: BattleActions_15
+  - first:
+      213: 7227098058123196136
+    second: BattleActions_16
+  - first:
+      213: -2635256302759934755
+    second: BattleActions_17
+  - first:
+      213: 988718555728584153
+    second: BattleActions_18
+  - first:
+      213: 4268381591676657459
+    second: BattleActions_19
+  - first:
+      213: 5259396613480907838
+    second: BattleActions_20
+  - first:
+      213: -3346326614931663477
+    second: BattleActions_21
+  - first:
+      213: -6633989429204500352
+    second: BattleActions_22
+  - first:
+      213: 3256624066324539880
+    second: BattleActions_23
+  - first:
+      213: 811624712685593117
+    second: BattleActions_24
+  - first:
+      213: 6311797259102868539
+    second: BattleActions_25
+  - first:
+      213: -1637809000729138477
+    second: BattleActions_26
+  - first:
+      213: -505261938878367456
+    second: BattleActions_27
+  - first:
+      213: -4267777282915783576
+    second: BattleActions_28
+  - first:
+      213: -6534801447330262786
+    second: BattleActions_29
+  - first:
+      213: 2338459830590770252
+    second: BattleActions_30
+  - first:
+      213: 4204636408874528211
+    second: BattleActions_31
+  - first:
+      213: -5944796489924174934
+    second: BattleActions_32
+  - first:
+      213: -7086103135354462811
+    second: BattleActions_33
+  - first:
+      213: 360533754132566427
+    second: BattleActions_34
+  - first:
+      213: -8652420574372935615
+    second: BattleActions_35
+  - first:
+      213: 2453940775147296
+    second: BattleActions_36
+  - first:
+      213: -5017799033935412509
+    second: BattleActions_37
+  - first:
+      213: -3436064722258415274
+    second: BattleActions_38
+  - first:
+      213: 114491704259190561
+    second: BattleActions_39
+  - first:
+      213: -4624753137884367252
+    second: BattleActions_40
+  - first:
+      213: -5761036946047376189
+    second: BattleActions_41
+  - first:
+      213: -5180503506578159626
+    second: BattleActions_42
+  - first:
+      213: -57136987386532391
+    second: BattleActions_43
+  - first:
+      213: -4288930350380191084
+    second: BattleActions_44
+  - first:
+      213: -1808125721574498860
+    second: BattleActions_45
+  - first:
+      213: -5174212268843402082
+    second: BattleActions_46
+  - first:
+      213: -6121035017257897707
+    second: BattleActions_47
+  - first:
+      213: -6334384896951671652
+    second: BattleActions_48
+  - first:
+      213: 6686720164838146406
+    second: BattleActions_49
+  - first:
+      213: 5169807109505818042
+    second: BattleActions_50
+  - first:
+      213: 4869420593894173729
+    second: BattleActions_51
+  - first:
+      213: -3324295828542628654
+    second: BattleActions_52
+  - first:
+      213: -1155049623808219795
+    second: BattleActions_53
+  - first:
+      213: 3647546628851037644
+    second: BattleActions_54
+  - first:
+      213: -4245564312764679564
+    second: BattleActions_55
+  - first:
+      213: 2467184603039895563
+    second: BattleActions_56
+  - first:
+      213: -6770332377051900494
+    second: BattleActions_57
+  - first:
+      213: 7122130004715713416
+    second: BattleActions_58
+  - first:
+      213: 8084537967677620663
+    second: BattleActions_59
+  - first:
+      213: -6575664827644445366
+    second: BattleActions_60
+  - first:
+      213: 3671378023241043779
+    second: BattleActions_61
+  - first:
+      213: 2740292662484151354
+    second: BattleActions_62
+  - first:
+      213: -6829211183866448907
+    second: BattleActions_63
+  - first:
+      213: 5784663508376635897
+    second: BattleActions_64
+  - first:
+      213: 676313032615834838
+    second: BattleActions_65
+  - first:
+      213: -9176385233199043856
+    second: BattleActions_66
+  - first:
+      213: 7193282604202487258
+    second: BattleActions_67
+  - first:
+      213: 8275028021314241185
+    second: BattleActions_68
+  - first:
+      213: -7910793701278809775
+    second: BattleActions_69
+  - first:
+      213: -2257910605671232906
+    second: BattleActions_70
+  - first:
+      213: 1893085422953422088
+    second: BattleActions_71
+  - first:
+      213: 3109493003834454761
+    second: BattleActions_72
+  - first:
+      213: -6605941124337437078
+    second: BattleActions_73
+  - first:
+      213: -4037635279748018242
+    second: BattleActions_74
+  - first:
+      213: -4016763695979454581
+    second: BattleActions_75
+  - first:
+      213: -5200493530304146168
+    second: BattleActions_76
+  - first:
+      213: -5522019523529188039
+    second: BattleActions_77
+  - first:
+      213: 3292624864073681969
+    second: BattleActions_78
+  - first:
+      213: -5608811813033114164
+    second: BattleActions_79
+  - first:
+      213: -2991786386450792098
+    second: BattleActions_80
+  - first:
+      213: 7142436364240587278
+    second: BattleActions_81
+  - first:
+      213: 8374231311156381901
+    second: BattleActions_82
+  - first:
+      213: -1793783589488897805
+    second: BattleActions_83
+  - first:
+      213: -6677858642995944328
+    second: BattleActions_84
+  - first:
+      213: 8256658486065923449
+    second: BattleActions_85
+  - first:
+      213: -6515732012720922579
+    second: BattleActions_86
+  - first:
+      213: -1952475747312429992
+    second: BattleActions_87
+  - first:
+      213: -3892711637132728382
+    second: BattleActions_88
+  - first:
+      213: 411076880131594447
+    second: BattleActions_89
+  - first:
+      213: 6452106694568059172
+    second: BattleActions_90
+  - first:
+      213: 7627042928144024122
+    second: BattleActions_91
+  - first:
+      213: 1429588311431861348
+    second: BattleActions_92
+  - first:
+      213: -7036529348926689105
+    second: BattleActions_93
+  - first:
+      213: -4039629998589258149
+    second: BattleActions_94
+  - first:
+      213: 6727583417600736027
+    second: BattleActions_95
+  - first:
+      213: 4696138325726789006
+    second: BattleActions_96
+  - first:
+      213: 8761884704072591626
+    second: BattleActions_97
+  - first:
+      213: 5875755657193198367
+    second: BattleActions_98
+  - first:
+      213: -4172749179638617092
+    second: BattleActions_99
+  - first:
+      213: -8056533953491806835
+    second: BattleActions_100
+  - first:
+      213: -5927583289710680552
+    second: BattleActions_101
+  - first:
+      213: 6716073098279323406
+    second: BattleActions_102
+  - first:
+      213: -2818557389885274563
+    second: BattleActions_103
+  - first:
+      213: -6995673388052864460
+    second: BattleActions_104
+  - first:
+      213: 41851990885280429
+    second: BattleActions_105
+  - first:
+      213: -8490961915628195127
+    second: BattleActions_106
+  - first:
+      213: -4394705835650802121
+    second: BattleActions_107
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Attack
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 478
+        width: 304
+        height: 337
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6d3189115c72f94fa3f0a87cadb1d29
+      internalID: -1953268236
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 476
+        width: 306
+        height: 330
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 651a03516630d5948bbd357336caa36b
+      internalID: 2080231555
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 473
+        width: 289
+        height: 348
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b31a574586e2b5747ad2b817605d94d8
+      internalID: -1766536294
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Move
+      rect:
+        serializedVersion: 2
+        x: 1356
+        y: 503
+        width: 353
+        height: 285
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 238b51d7abb16054e85880884ffd3790
+      internalID: -78174958
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Magic
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 57
+        width: 385
+        height: 324
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9d6a0cf59ca95441ac9418a586226ae
+      internalID: 892614694
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Item
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 47
+        width: 276
+        height: 335
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2582cc389412304eb50c730c9b32f9f
+      internalID: -1800500354
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Change
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 60
+        width: 311
+        height: 319
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f646392e739a66c45807ca6f5024e061
+      internalID: -379503096
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flee
+      rect:
+        serializedVersion: 2
+        x: 1384
+        y: 55
+        width: 318
+        height: 326
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09d767bbff1c07d40b16ebeeae94bdb4
+      internalID: -1997614627
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 074c8b18cc6883c4c8245629cce90703
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Attack: -1953268236
+      Change: -379503096
+      Flee: -1997614627
+      Guard: -1766536294
+      Item: -1800500354
+      Magic: 892614694
+      Move: -78174958
+      Skill: 2080231555
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
