@@ -52,7 +52,7 @@ Shader "CowardsTale/2D/Woodland"
                 half3 light : TEXCOORD1;
             };
 
-            // 같은 돌풍이 숲을 가로지르고 개체마다 다른 속도로 잦아듦
+            // 위치별 바람 세기와 흔들림 계산
             float2 WindOffset(float2 root, float2 vertex, float2 size)
             {
                 float height = saturate((vertex.y - _WindStart) / (1 - _WindStart));
@@ -63,7 +63,7 @@ Shader "CowardsTale/2D/Woodland"
                 float wave = sin(time * 1.72 - distanceAlongWind);
                 float sway = time * _WindSpeed * lerp(0.85, 1.15, seed) + seed * TWO_PI;
 
-                // 줄기 아래는 고정하고 바깥쪽 잎 끝에만 작은 떨림 추가
+                // 줄기 아래 고정 , 잎 끝에 떨림 추가
                 float flutter = sin(2.3 * sway + vertex.x * 4.0 + height);
                 float lean = _WindStrength * gust * height
                     * (0.65 * wave + 0.35 * sin(sway) + 0.13 * height * flutter);
@@ -83,7 +83,7 @@ Shader "CowardsTale/2D/Woodland"
                 #if defined(_CONTACT)
                     output.positionCS = TransformObjectToHClip(vertex);
                 #else
-                    // 나무와 풀은 아래쪽 피벗을 고정하고 화면의 가로, 세로축으로 세움
+                    // 나무와 풀은 아래쪽 피벗 기준으로 빌보드 적용
                     float3 pivot = TransformObjectToWorld(float3(0, 0, 0));
                     float3 view = TransformWorldToView(pivot);
                     float2 size = float2(length(TransformObjectToWorldDir(float3(1, 0, 0), false)),
@@ -106,7 +106,7 @@ Shader "CowardsTale/2D/Woodland"
                     float2 uv = input.uv * 2 - 1;
                     return half4(input.color.rgb, input.color.a * (1 - smoothstep(0.12, 1, dot(uv, uv))));
                 #else
-                    // 원본 명암을 유지하면서 스프라이트 색으로 팔레트 통일
+                    // 명암을 유지한 채 스프라이트 색 적용
                     half4 paint = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                     half value = sqrt(max(paint.r, max(paint.g, paint.b)));
                     half light = 0.12 + 0.35 * smoothstep(0.19, 0.31, value)

@@ -10,6 +10,6 @@ public class PlayerInputState : BattleState
     /// <param name="argCommand">선택한 명령</param>
     public override void Submit(BattleManager argBattle, IBattleCommand argCommand)
     {
-        argBattle.Turn.Reserve(argCommand);
+        argBattle.IsTurn.Reserve(argCommand);
     }
 }

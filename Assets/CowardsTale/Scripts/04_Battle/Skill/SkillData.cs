@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 스킬 이름과 소모량, 효과 목록
+/// 스킬 이름과 소모량 , 효과 목록
 /// </summary>
 [CreateAssetMenu(menuName = "Skill/Skills/Skill", fileName = "Skill")]
 public sealed class SkillData : ScriptableObject
 {
-    // 스킬명
+    /// <summary>
+    /// 스킬 이름
+    /// </summary>
     [SerializeField] private string m_skillName;
 
     /// <summary>
@@ -16,7 +18,7 @@ public sealed class SkillData : ScriptableObject
     [SerializeField, Min(0)] private int m_manaCost;
 
     /// <summary>
-    /// 사용 거리(칸), 0은 제한 없음
+    /// 사용 거리(칸) , 0은 제한 없음
     /// </summary>
     [SerializeField, Min(0)] private int m_range;
 
@@ -31,33 +33,41 @@ public sealed class SkillData : ScriptableObject
     public int IsRange => m_range;
 
     /// <summary>
-    /// 첫 공격 효과의 기본 위력
+    /// 첫 공격 효과의 위력 , 공격 효과가 없으면 0
     /// </summary>
     public int IsPower => m_effects.Find(argEffect => argEffect is AttackEffect) is AttackEffect _attack
         ? _attack.IsPower : 0;
 
-    // 효과 목록
+    /// <summary>
+    /// 실행 순서별 스킬 효과
+    /// </summary>
     [SerializeReference, SubclassSelector]
     private List<SkillEffect> m_effects = new();
 
-    // 스킬의 표시명
-    public string SkillName => m_skillName;
+    /// <summary>
+    /// 화면에 표시할 스킬 이름
+    /// </summary>
+    public string IsSkillName => m_skillName;
 
     /// <summary>
-    /// 스킬의 효과가 작동할수 있는지
+    /// 등록한 효과를 모두 실행할 수 있는지
     /// </summary>
     public bool IsConfigured => m_effects.Count > 0 && !m_effects.Contains(null);
 
     /// <summary>
-    /// 효과적용
+    /// 등록 순서대로 스킬 효과 적용
     /// </summary>
-    /// <param name="argContext">전투 요청 컨텍스트</param>
-    /// <returns>스킬에 등록된 순서의 효과 결과</returns>
+    /// <param name="argContext">시전자와 대상</param>
+    /// <returns>스킬 사용 결과와 효과별 판정</returns>
     public BattleActionResolvedEvent Apply(BattleActionContext argContext)
     {
+        // 등록 순서와 같은 위치에 판정 결과 저장
         BattleEffectResult[] _results = new BattleEffectResult[m_effects.Count];
 
-        for (int _index = 0; _index < m_effects.Count; _index++) _results[_index] = m_effects[_index].Apply(argContext);
+        for (int _index = 0; _index < m_effects.Count; _index++)
+        {
+            _results[_index] = m_effects[_index].Apply(argContext);
+        }
 
         return new BattleActionResolvedEvent(BattleActionResult.SkillUsed, _results);
     }

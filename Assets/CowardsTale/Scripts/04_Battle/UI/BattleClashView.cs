@@ -3,7 +3,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 /// <summary>
-/// 합 돌진과 충돌, 전장 구도 복귀
+/// 합 돌진과 충돌 , 전장 구도 복귀
 /// </summary>
 public sealed class BattleClashView : MonoBehaviour
 {
@@ -44,7 +44,7 @@ public sealed class BattleClashView : MonoBehaviour
     [SerializeField] private CinemachineCamera m_inspect;
 
     /// <summary>
-    /// 조사할 유닛, 정보 창을 닫으면 null
+    /// 정보 창의 대상 , 닫으면 null
     /// </summary>
     private BattleUnitView m_subject;
 
@@ -100,7 +100,7 @@ public sealed class BattleClashView : MonoBehaviour
     [SerializeField] private CinemachineCamera m_closeUp;
 
     /// <summary>
-    /// 이동 시간 비율에 따른 합 구도 비중, 복귀 시 역순
+    /// 이동 시간 비율에 따른 합 구도 비중 , 복귀 시 역순
     /// </summary>
     [SerializeField] private AnimationCurve m_blend = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
@@ -126,7 +126,7 @@ public sealed class BattleClashView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float m_rushTime = 0.45f;
 
     /// <summary>
-    /// 돌진 진행률, 0은 원위치, 1은 접촉
+    /// 돌진 진행률 , 0은 원위치 , 1은 접촉
     /// </summary>
     [SerializeField] private AnimationCurve m_rush = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
@@ -141,7 +141,7 @@ public sealed class BattleClashView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float m_returnTime = 0.55f;
 
     /// <summary>
-    /// 반동 진행률, 1은 접촉, 0은 원위치
+    /// 반동 진행률 , 1은 접촉 , 0은 원위치
     /// </summary>
     [SerializeField] private AnimationCurve m_recoil = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
@@ -209,7 +209,7 @@ public sealed class BattleClashView : MonoBehaviour
     /// <summary>
     /// 합 구도를 쓸지
     /// </summary>
-    private bool IsClash => m_effect.Result == BattleActionResult.Clash;
+    private bool IsClash => m_effect.IsResult == BattleActionResult.Clash;
 
     /// <summary>
     /// 행동 연출 재생 중인지
@@ -222,7 +222,7 @@ public sealed class BattleClashView : MonoBehaviour
     public float IsInspectBlend => Mathf.SmoothStep(0f, 1f, m_inspectWeight);
 
     /// <summary>
-    /// 연출에 필요한 유닛과 카메라, 충돌 효과 연결 여부
+    /// 연출에 필요한 유닛과 카메라 , 충돌 효과 연결 여부
     /// </summary>
     private bool IsConfigured => m_player != null && m_player.IsConfigured
         && m_enemy != null && m_enemy.IsConfigured && m_pair != null && m_focus != null
@@ -245,7 +245,7 @@ public sealed class BattleClashView : MonoBehaviour
     /// 바닥의 발 위치를 전장 칸으로 변환
     /// </summary>
     /// <param name="argActor">전투 유닛</param>
-    /// <returns>월드 X, Z 기준 칸 좌표</returns>
+    /// <returns>월드 X , Z 기준 칸 좌표</returns>
     private Vector2Int IsCell(ClashActor argActor)
     {
         // 돌진 전의 유닛 루트 위치
@@ -274,7 +274,7 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 16대 9보다 좁은 창에서 양쪽 캐릭터와 슬롯까지 포함
+    /// 16대 9보다 좁은 화면의 시야각 보정
     /// </summary>
     private void FitCamera()
     {
@@ -297,10 +297,10 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 시선 방향에 여백을 두고 수첩 위에 유닛 배치
+    /// 정보 창 위치에 맞춘 유닛 배치
     /// </summary>
     /// <param name="argUnit">카메라가 따라갈 대상</param>
-    /// <param name="argPlayer">플레이어면 왼쪽, 적이면 오른쪽</param>
+    /// <param name="argPlayer">플레이어면 왼쪽 , 적이면 오른쪽</param>
     /// <param name="argBook">수첩이 열려 있는지</param>
     public void Inspect(BattleUnitView argUnit, bool argPlayer, bool argBook)
     {
@@ -309,7 +309,7 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 발 위치와 캐릭터 키에서 조사 카메라 위치 계산
+    /// 발 위치와 키 기준 카메라 위치 계산
     /// </summary>
     private void FrameUnit()
     {
@@ -318,32 +318,36 @@ public sealed class BattleClashView : MonoBehaviour
         float _height = m_subject.IsHeight / m_frame.z;
         float _depth = _height * .5f / Mathf.Tan(m_inspect.Lens.FieldOfView * Mathf.Deg2Rad * .5f);
         Vector3 _center = m_subject.IsFoot + _camera.up * (m_subject.IsHeight * .5f);
+
+        // 정보 창 반대쪽에 유닛 중심 배치
         Vector3 _position = _center - _camera.forward * _depth
             - _camera.right * ((m_frame.x - .5f) * _height * m_aspect)
             - _camera.up * ((m_frame.y - .5f) * _height);
 
-        // 첫 진입은 믹서로, 열린 상태의 대상 교체는 현재 위치에서 이동
+        // 대상 변경 시 현재 카메라 위치부터 이동
         float _step = m_inspectWeight == 0f ? 1f : 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime / m_focusTime);
         _camera.position = Vector3.Lerp(_camera.position, _position, _step);
     }
 
     /// <summary>
-    /// 행동에 참여할 적과 스킬의 첫 합 판정 연결
+    /// 행동 대상과 공격 연출 설정
     /// </summary>
     /// <param name="argAction">행동 정산 결과</param>
     /// <param name="argEnemyIndex">상대 배치 순서</param>
     /// <param name="argPlayer">플레이어 행동인지</param>
     public void Play(BattleActionResolvedEvent argAction, int argEnemyIndex, bool argPlayer)
     {
-        if (!isActiveAndEnabled || IsPlaying || argAction.Effects.Count == 0) return;
+        if (!isActiveAndEnabled || IsPlaying || argAction.IsEffects.Count == 0) return;
         m_enemy = m_enemies[argEnemyIndex];
-        m_effect = argAction.Effects[0];
+        m_effect = argAction.IsEffects[0];
         m_playerAction = argPlayer;
         m_damage = 0;
-        foreach (BattleEffectResult _effect in argAction.Effects)
+
+        // 다단 공격 피해량 합산 , 합 연출 우선
+        foreach (BattleEffectResult _effect in argAction.IsEffects)
         {
             m_damage += _effect.IsDamage;
-            if (_effect.Result == BattleActionResult.Clash) m_effect = _effect;
+            if (_effect.IsResult == BattleActionResult.Clash) m_effect = _effect;
         }
         if (!IsConfigured)
         {
@@ -357,7 +361,7 @@ public sealed class BattleClashView : MonoBehaviour
         Vector3 _travel = _delta - Vector3.ClampMagnitude(_delta, m_contactGap);
         float _player = IsClash ? .5f : argPlayer ? 1f : 0f;
         float _enemy = IsClash ? .5f : argPlayer ? 0f : 1f;
-        if (m_effect.Result == BattleActionResult.Guard) _player = .025f;
+        if (m_effect.IsResult == BattleActionResult.Guard) _player = .025f;
         m_player.Prepare(m_player.IsPosition + _travel * _player, _player > 0f ? -m_lean : 0f);
         m_enemy.Prepare(m_enemy.IsPosition - _travel * _enemy, _enemy > 0f ? m_lean : 0f);
 
@@ -369,12 +373,12 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 한 시간축에서 동작과 구도 갱신, 접촉 순간에만 충격 발생
+    /// 돌진과 카메라 갱신 , 충돌 시 화면 흔들림
     /// </summary>
     private void Update()
     {
         FitCamera();
-        // 정보 창을 닫으면 직전에 보던 전장이나 행동 선택 구도로 복귀
+        // 정보 창을 닫으면 이전 구도로 복귀
         if (m_subject != null) FrameUnit();
         float _step = Time.unscaledDeltaTime / m_focusTime;
         m_inspectWeight = Mathf.MoveTowards(m_inspectWeight, m_subject != null ? 1f : 0f, _step);
@@ -450,7 +454,7 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 일방공격 돌진과 방어 자세, 피격 표시
+    /// 일방공격 돌진과 방어 자세 , 피격 표시
     /// </summary>
     private void DrawAction()
     {
@@ -472,13 +476,13 @@ public sealed class BattleClashView : MonoBehaviour
     private void ShowHit(float argProgress)
     {
         // 합 패배 시 시전자에게 피해 표시
-        bool _onPlayer = !m_playerAction || m_effect.Result == BattleActionResult.Guard
-            || (IsClash && m_effect.CounterPower > m_effect.Value);
+        bool _onPlayer = !m_playerAction || m_effect.IsResult == BattleActionResult.Guard
+            || (IsClash && m_effect.IsCounterPower > m_effect.IsValue);
         Vector3 _point = _onPlayer ? m_player.IsPosition : m_enemy.IsPosition;
         if (!m_hitText.gameObject.activeSelf)
         {
             m_hitText.gameObject.SetActive(true);
-            m_hitText.text = m_effect.Result switch
+            m_hitText.text = m_effect.IsResult switch
             {
                 BattleActionResult.Guard => "방어",
                 BattleActionResult.GuardedEnemyAttack => "막기",
@@ -492,12 +496,12 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 전장, 플레이어 선택, 조사, 합 구도의 가중치 합을 1로 유지
+    /// 카메라 가중치 설정 , 전체 합은 1
     /// </summary>
     /// <param name="argClash">합 카메라 비중</param>
     private void Blend(float argClash)
     {
-        // 합 연출을 우선하고 나머지 비중을 조사, 선택, 전장에 분배
+        // 합 연출 후 남은 비중을 조사와 기본 구도에 배분
         float _inspect = IsInspectBlend * (1f - argClash);
         float _rest = 1f - argClash - _inspect;
         float _focus = Mathf.SmoothStep(0f, 1f, m_focusWeight) * _rest;
@@ -520,7 +524,7 @@ public sealed class BattleClashView : MonoBehaviour
     }
 
     /// <summary>
-    /// 전장 구도와 유닛, 방향 전환의 원래 상태 복원
+    /// 전장 구도와 유닛 , 방향 전환의 원래 상태 복원
     /// </summary>
     private void Restore()
     {

@@ -4,12 +4,12 @@ using UnityEngine;
 using Image = UnityEngine.UI.Image;
 
 /// <summary>
-/// 전투 수첩 펼침과 능력치, 거리, 행동 목록 표시
+/// 전투 수첩 연출과 행동 목록 표시
 /// </summary>
 public sealed class BattleActionView : MonoBehaviour
 {
     /// <summary>
-    /// 공격 한 줄의 위력, 사거리와 ATB
+    /// 공격 한 줄의 위력 , 사거리와 ATB
     /// </summary>
     [Serializable]
     private class AttackRow
@@ -87,7 +87,7 @@ public sealed class BattleActionView : MonoBehaviour
     [SerializeField] private Color m_shade = new Color(.66f, .57f, .54f);
 
     /// <summary>
-    /// 펼침 진행도 , 0은 접힘, 1은 완료
+    /// 펼침 진행도 , 0은 접힘 , 1은 완료
     /// </summary>
     private float m_progress;
 
@@ -138,7 +138,7 @@ public sealed class BattleActionView : MonoBehaviour
     [SerializeField] private AttackRow[] m_rows;
 
     /// <summary>
-    /// 스킬 위력, 사거리와 소모량
+    /// 스킬 위력 , 사거리와 소모량
     /// </summary>
     [SerializeField] private TMP_Text m_skill;
 
@@ -167,7 +167,7 @@ public sealed class BattleActionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 제본선을 중심으로 왼쪽부터 펼치고 완료 후 입력 허용
+    /// 왼쪽부터 수첩 펼치기 , 완료 후 입력 허용
     /// </summary>
     private void DrawBook()
     {
@@ -180,7 +180,7 @@ public sealed class BattleActionView : MonoBehaviour
         m_leftPage.color = Color.Lerp(m_shade, Color.white, _left);
         m_rightPage.color = Color.Lerp(m_shade, Color.white, _right);
 
-        // 종이가 세워져 있을 때 찌그러진 글자 숨김
+        // 페이지가 펼쳐진 만큼 글자 표시
         m_notes.alpha = Mathf.InverseLerp(.36f, .9f, _left);
         m_commands.alpha = Mathf.InverseLerp(.36f, .9f, _right);
         m_notes.blocksRaycasts = m_commands.blocksRaycasts = m_progress >= 1f;
@@ -195,7 +195,7 @@ public sealed class BattleActionView : MonoBehaviour
     public void ShowPosition(BattleTurn argTurn, BattleUnit argUnit, string argName)
     {
         m_grid.Repaint(argTurn, argUnit);
-        m_target.text = argUnit == argTurn.Player
+        m_target.text = argUnit == argTurn.IsPlayerUnit
             ? $"{argName}     내 위치"
             : $"{argName}     거리 {argTurn.IsDistance(argUnit)}칸";
     }
@@ -209,36 +209,37 @@ public sealed class BattleActionView : MonoBehaviour
     public void Repaint(BattleManager argBattle, string argSlotName, SkillData argSkill)
     {
         // 이미 예약한 스킬의 마나 제외
-        BattleTurn _turn = argBattle.Turn;
-        BattleUnit _player = _turn.Player;
+        BattleTurn _turn = argBattle.IsTurn;
+        BattleUnit _player = _turn.IsPlayerUnit;
         int _mana = _turn.IsFreeMana;
         m_hp.fillAmount = (float)_player.IsHp / _player.IsMaxHp;
         m_mana.fillAmount = (float)_mana / _player.IsMaxMana;
         m_hpText.SetText("{0} / {1}", _player.IsHp, _player.IsMaxHp);
         m_manaText.SetText("{0} / {1}", _mana, _player.IsMaxMana);
-        m_stat.SetText("공격력  {0}     방어력  {1}", _player.GetAttackPower(_player.BaseAttack), _player.Defense);
+        m_stat.SetText("공격력  {0}     방어력  {1}", _player.IsAttackPower(_player.IsBaseAttack), _player.IsDefense);
 
         // 앞에서 예약한 행동이 끝났을 때의 판정
         float _atb = _turn.IsForecast(_turn.IsTarget);
-        bool _clash = _atb >= BattleTurn.ClashStart;
+        bool _clash = _atb >= BattleTurn.m_clashStart;
         m_atb.text = $"{argSlotName}    예상 ATB  {Mathf.FloorToInt(_atb)}";
         // 강타도 기본 공격과 같은 구간으로 판정
         string _mode = _clash ? "합" : "일방공격";
         if (!_turn.IsInRange(argSkill.IsRange)) _mode = "거리 부족";
         if (_mana < argSkill.IsManaCost) _mode = "마나 부족";
-        m_skill.text = $"{argSkill.SkillName}     위력 {_player.GetAttackPower(argSkill.IsPower)}    {argSkill.IsRange}칸    마나 {argSkill.IsManaCost}     {_mode}";
+        m_skill.text = $"{argSkill.IsSkillName}     위력 {_player.IsAttackPower(argSkill.IsPower)}    {argSkill.IsRange}칸    마나 {argSkill.IsManaCost}     {_mode}";
         for (int _i = 0; _i < m_rows.Length; _i++)
         {
             // 거리가 모자라도 클릭 시 불가 안내 가능
             AttackCommand _attack = argBattle.IsAttack(_i);
             AttackRow _row = m_rows[_i];
             bool _inRange = _turn.IsInRange(_attack.IsRange);
-            int _power = _player.GetAttackPower(_attack.IsPower(_player));
+            int _power = _player.IsAttackPower(_attack.IsPower(_player));
+            // 두 번 이상 공격할 때만 타수 표시
             string _hits = _attack.IsHits > 1 ? $" x {_attack.IsHits}" : string.Empty;
             _row.m_name.text = _attack.IsName;
             _row.m_info.text = $"위력 {_power}{_hits}    {_attack.IsRange}칸";
-            _row.m_fill.fillAmount = _atb / BattleTurn.MaxAtb;
-            _row.m_gain.fillAmount = _clash ? 0f : (_atb + _attack.IsCharge) / BattleTurn.MaxAtb;
+            _row.m_fill.fillAmount = _atb / BattleTurn.m_maxAtb;
+            _row.m_gain.fillAmount = _clash ? 0f : (_atb + _attack.IsCharge) / BattleTurn.m_maxAtb;
             _row.m_mode.text = !_inRange ? "거리 부족" : _clash ? "합" : "일방공격";
             _row.m_group.alpha = _inRange ? 1f : .48f;
         }

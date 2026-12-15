@@ -10,17 +10,17 @@ public sealed class BattleTurn
     /// <summary>
     /// 행동권을 얻는 충전량
     /// </summary>
-    public const float MaxAtb = 100f;
+    public const float m_maxAtb = 100f;
 
     /// <summary>
     /// 적 행동 직전 합이 가능한 충전량
     /// </summary>
-    public const float ClashStart = 90f;
+    public const float m_clashStart = 90f;
 
     /// <summary>
     /// 한 턴에 예약할 수 있는 행동 수
     /// </summary>
-    public const int ActionsPerTurn = 3;
+    public const int m_actionsPerTurn = 3;
 
     /// <summary>
     /// 플레이어 행동당 적 슬롯 충전량
@@ -28,13 +28,13 @@ public sealed class BattleTurn
     private const float m_atbPerAction = 10f;
 
     /// <summary>
-    /// 시전 순서대로 저장한 행동과 대상, 방어는 대상 없음
+    /// 예약한 행동과 대상 슬롯 , 방어는 대상 없음
     /// </summary>
     private readonly (IBattleCommand command, BattleSlot target)[] m_orders =
-        new (IBattleCommand, BattleSlot)[ActionsPerTurn];
+        new (IBattleCommand, BattleSlot)[m_actionsPerTurn];
 
     /// <summary>
-    /// 프레임별 충전과 판정에 사용하는 내부 배열
+    /// 충전과 판정에 쓰는 적 슬롯
     /// </summary>
     private readonly BattleSlot[] m_slots;
 
@@ -46,7 +46,7 @@ public sealed class BattleTurn
     /// <summary>
     /// 플레이어
     /// </summary>
-    public BattleUnit Player { get; }
+    public BattleUnit IsPlayerUnit { get; }
 
     /// <summary>
     /// 이번 턴의 거리 조절 여부
@@ -61,7 +61,7 @@ public sealed class BattleTurn
         get
         {
             // 실행 전 취소한 스킬은 자동으로 제외
-            int _mana = Player.IsMana;
+            int _mana = IsPlayerUnit.IsMana;
             for (int _i = IsExecuted; _i < IsCount; _i++)
                 if (m_orders[_i].command is SkillCommand _skill)
                     _mana -= _skill.IsSkill.IsManaCost;
@@ -78,22 +78,22 @@ public sealed class BattleTurn
     /// <summary>
     /// 이번 행동의 상대
     /// </summary>
-    public BattleUnit Enemy => IsTarget?.IsOwner;
+    public BattleUnit IsEnemyUnit => IsTarget?.IsOwner;
 
     /// <summary>
-    /// 플레이어 충전량, 행동 선택 중에는 완충 유지
+    /// 플레이어 ATB , 입력 중에는 완충 유지
     /// </summary>
-    public float PlayerAtb { get; private set; }
+    public float IsPlayerAtb { get; private set; }
 
     /// <summary>
     /// 선택한 적 슬롯의 충전량
     /// </summary>
-    public float EnemyAtb => IsTarget?.IsAtb ?? 0f;
+    public float IsEnemyAtb => IsTarget?.IsAtb ?? 0f;
 
     /// <summary>
     /// 합 가능 구간인지
     /// </summary>
-    public bool CanClash => EnemyAtb >= ClashStart && EnemyAtb < MaxAtb;
+    public bool IsClash => IsEnemyAtb >= m_clashStart && IsEnemyAtb < m_maxAtb;
 
     /// <summary>
     /// 플레이어가 행동권을 얻은 횟수
@@ -103,12 +103,12 @@ public sealed class BattleTurn
     /// <summary>
     /// 이번 턴에서 아직 실행하지 않은 행동 수
     /// </summary>
-    public int RemainingActions { get; private set; }
+    public int IsRemainingActions { get; private set; }
 
     /// <summary>
     /// 이미 실행한 슬롯 수
     /// </summary>
-    public int IsExecuted => ActionsPerTurn - RemainingActions;
+    public int IsExecuted => m_actionsPerTurn - IsRemainingActions;
 
     /// <summary>
     /// 실행한 슬롯을 포함한 예약 수
@@ -118,18 +118,18 @@ public sealed class BattleTurn
     /// <summary>
     /// 플레이어 또는 적 전원이 쓰러졌는지
     /// </summary>
-    public bool IsOver => !Player.IsAlive || IsNextEnemy() == null;
+    public bool IsOver => !IsPlayerUnit.IsAlive || IsNextEnemy() == null;
 
     /// <summary>
     /// 유닛과 슬롯 연결
     /// </summary>
     /// <param name="argPlayer">플레이어</param>
     /// <param name="argPlayerAtb">플레이어 시작 충전량</param>
-    /// <param name="argSlots">적 행동 슬롯, 배치 순서</param>
+    /// <param name="argSlots">적 행동 슬롯 , 배치 순서</param>
     public BattleTurn(BattleUnit argPlayer, float argPlayerAtb, BattleSlot[] argSlots)
     {
-        Player = argPlayer;
-        PlayerAtb = Mathf.Clamp(argPlayerAtb, 0f, MaxAtb);
+        IsPlayerUnit = argPlayer;
+        IsPlayerAtb = Mathf.Clamp(argPlayerAtb, 0f, m_maxAtb);
         m_slots = (BattleSlot[])argSlots.Clone();
         IsSlots = Array.AsReadOnly(m_slots);
         IsTarget = IsNextEnemy();
@@ -141,7 +141,7 @@ public sealed class BattleTurn
     /// <param name="argPlayer">플레이어</param>
     /// <param name="argEnemy">상대 유닛</param>
     public BattleTurn(BattleUnit argPlayer, BattleUnit argEnemy)
-        : this(argPlayer, MaxAtb, new[] { new BattleSlot(argEnemy, 0, 70) })
+        : this(argPlayer, m_maxAtb, new[] { new BattleSlot(argEnemy, 0, 70) })
     {
         BeginPlayerTurn();
     }
@@ -154,7 +154,7 @@ public sealed class BattleTurn
     /// <summary>
     /// 살아 있는 적 중 충전량이 가장 높은 슬롯
     /// </summary>
-    /// <returns>동률은 배치 순서 우선, 전멸 시 null</returns>
+    /// <returns>동률은 배치 순서 우선 , 전멸 시 null</returns>
     public BattleSlot IsNextEnemy()
     {
         // 이미 충전된 슬롯은 한 번에 하나씩 소비
@@ -173,18 +173,19 @@ public sealed class BattleTurn
     /// <param name="argDeltaTime">이번 프레임 경과 시간(초)</param>
     public void Charge(float argDeltaTime)
     {
-        if (RemainingActions > 0 || IsOver) return;
+        if (IsRemainingActions > 0 || IsOver) return;
 
         // 플레이어와 모든 생존 슬롯에 같은 시간 적용
-        float _speed = Mathf.Max(.01f, Player.ChargeSpeed);
-        float _untilPlayer = (MaxAtb - PlayerAtb) / _speed;
+        float _speed = Mathf.Max(.01f, IsPlayerUnit.IsChargeSpeed);
+        float _untilPlayer = (m_maxAtb - IsPlayerAtb) / _speed;
         float _step = Mathf.Min(argDeltaTime, _untilPlayer);
         foreach (BattleSlot _slot in m_slots)
             if (_slot.IsOwner.IsAlive) _step = Mathf.Min(_step, _slot.IsTimeLeft);
 
-        PlayerAtb = _step >= _untilPlayer ? MaxAtb : PlayerAtb + _step * _speed;
+        IsPlayerAtb = _step >= _untilPlayer ? m_maxAtb : IsPlayerAtb + _step * _speed;
+        // 생존한 적 슬롯만 같은 시간만큼 충전
         foreach (BattleSlot _slot in m_slots)
-            if (_slot.IsOwner.IsAlive) _slot.Charge(_step >= _slot.IsTimeLeft ? MaxAtb : _step * _slot.IsSpeed);
+            if (_slot.IsOwner.IsAlive) _slot.Charge(_step >= _slot.IsTimeLeft ? m_maxAtb : _step * _slot.IsSpeed);
     }
 
     /// <summary>
@@ -192,13 +193,13 @@ public sealed class BattleTurn
     /// </summary>
     public void BeginPlayerTurn()
     {
-        if (PlayerAtb < MaxAtb || RemainingActions > 0 || IsOver) return;
+        if (IsPlayerAtb < m_maxAtb || IsRemainingActions > 0 || IsOver) return;
         IsRound++;
         IsMoved = false;
-        RemainingActions = ActionsPerTurn;
+        IsRemainingActions = m_actionsPerTurn;
         IsCount = 0;
         Array.Clear(m_orders, 0, m_orders.Length);
-        Player.Buffs.BeginOwnerTurn();
+        IsPlayerUnit.IsBuffs.BeginOwnerTurn();
     }
 
     /// <summary>
@@ -215,7 +216,7 @@ public sealed class BattleTurn
     public int IsDistance(BattleUnit argTarget)
     {
         // 바닥 격자의 두 축 중 더 먼 쪽
-        Vector2Int _gap = argTarget.IsCell - Player.IsCell;
+        Vector2Int _gap = argTarget.IsCell - IsPlayerUnit.IsCell;
         return Math.Max(Math.Abs(_gap.x), Math.Abs(_gap.y));
     }
 
@@ -226,21 +227,21 @@ public sealed class BattleTurn
     /// <returns>빈 행동권이 있고 턴 중 처음 이동하는지</returns>
     public bool IsMovable(int argStep)
     {
-        if (IsMoved || IsCount != IsExecuted || RemainingActions == 0 || Math.Abs(argStep) != 2) return false;
+        if (IsMoved || IsCount != IsExecuted || IsRemainingActions == 0 || Math.Abs(argStep) != 2) return false;
         // 아군은 중앙 왼쪽 여섯 칸
-        int _x = Player.IsCell.x + argStep;
+        int _x = IsPlayerUnit.IsCell.x + argStep;
         return _x >= -6 && _x < 0;
     }
 
     /// <summary>
     /// 예약이 비어 있을 때 턴마다 한 번 무료 이동
     /// </summary>
-    /// <param name="argStep">가로 이동 칸 수, 양수는 전진</param>
+    /// <param name="argStep">가로 이동 칸 수 , 양수는 전진</param>
     /// <returns>아군 영역 안에서 이동했는지</returns>
     internal bool TryMove(int argStep)
     {
         if (!IsMovable(argStep)) return false;
-        Player.Move(Player.IsCell + Vector2Int.right * argStep);
+        IsPlayerUnit.Move(IsPlayerUnit.IsCell + Vector2Int.right * argStep);
         IsMoved = true;
         return true;
     }
@@ -248,29 +249,31 @@ public sealed class BattleTurn
     /// <summary>
     /// 공격과 스킬이 닿는 거리인지
     /// </summary>
-    /// <param name="argRange">최대 사거리, 0은 제한 없음</param>
+    /// <param name="argRange">최대 사거리 , 0은 제한 없음</param>
     /// <returns>대상이 살아 있고 사거리 안인지</returns>
     public bool IsInRange(int argRange)
     {
-        return Enemy != null && Enemy.IsAlive && (argRange == 0 || IsDistance(Enemy) <= argRange);
+        return IsEnemyUnit != null && IsEnemyUnit.IsAlive && (argRange == 0 || IsDistance(IsEnemyUnit) <= argRange);
     }
 
     /// <summary>
     /// 다음 빈 슬롯에 행동 예약
     /// </summary>
-    /// <param name="argCommand">공격, 방어 또는 스킬</param>
+    /// <param name="argCommand">공격 , 방어 또는 스킬</param>
     internal void Reserve(IBattleCommand argCommand)
     {
-        if (RemainingActions == 0 || IsCount == ActionsPerTurn) return;
+        if (IsRemainingActions == 0 || IsCount == m_actionsPerTurn) return;
         // 방어는 자신에게 적용
         bool _guard = argCommand is GuardCommand;
-        // 소모하지 않은 방어를 겹쳐 예약하지 않도록 제한
+        // 방어 중이거나 예약된 방어가 있으면 제외
         if (_guard)
         {
-            if (Player.IsGuarding) return;
+            if (IsPlayerUnit.IsGuarding) return;
             for (int _i = IsExecuted; _i < IsCount; _i++)
                 if (m_orders[_i].command is GuardCommand) return;
         }
+
+        // 공격 사거리와 예약 후 남은 마나 확인
         if (argCommand is AttackCommand _attack && !IsInRange(_attack.IsRange)) return;
         if (argCommand is SkillCommand _skill
             && (!IsInRange(_skill.IsSkill.IsRange) || IsFreeMana < _skill.IsSkill.IsManaCost)) return;
@@ -280,8 +283,8 @@ public sealed class BattleTurn
     /// <summary>
     /// 예약한 행동 조회
     /// </summary>
-    /// <param name="argIndex">플레이어 슬롯 번호, 0부터 시작</param>
-    /// <returns>명령과 적 슬롯, 미예약이면 둘 다 null</returns>
+    /// <param name="argIndex">플레이어 슬롯 번호 , 0부터 시작</param>
+    /// <returns>명령과 적 슬롯 , 미예약이면 둘 다 null</returns>
     public (IBattleCommand command, BattleSlot target) IsOrder(int argIndex) => m_orders[argIndex];
 
     /// <summary>
@@ -296,19 +299,19 @@ public sealed class BattleTurn
     }
 
     /// <summary>
-    /// 앞선 예약의 합과 적 행동을 반영한 다음 공격 예고
+    /// 예약한 행동 이후의 적 ATB 계산
     /// </summary>
     /// <param name="argSlot">예고할 적 슬롯</param>
     /// <returns>다음 예약 시점의 예상 ATB</returns>
     public float IsForecast(BattleSlot argSlot)
     {
-        // 사망 시 남은 예약은 실행 전에 재지정
+        // 합이나 적 행동으로 소모한 슬롯은 0부터 충전
         float _atb = argSlot.IsAtb;
         for (int _i = IsExecuted; _i < IsCount; _i++)
         {
-            if (m_orders[_i].target == argSlot && _atb >= ClashStart) _atb = 0f;
+            if (m_orders[_i].target == argSlot && _atb >= m_clashStart) _atb = 0f;
             _atb += IsCharge(m_orders[_i].command);
-            if (_atb >= MaxAtb) _atb = 0f;
+            if (_atb >= m_maxAtb) _atb = 0f;
         }
         return _atb;
     }
@@ -320,25 +323,26 @@ public sealed class BattleTurn
     /// <returns>적 슬롯별 ATB 증가량</returns>
     public float IsCharge(IBattleCommand argCommand)
     {
+        // 무기 공격만 동작별 충전량 적용
         return argCommand is AttackCommand _attack ? _attack.IsCharge : m_atbPerAction;
     }
 
     /// <summary>
-    /// 행동 1회 소비, 모든 생존 슬롯 충전
+    /// 행동 1회 소비 , 모든 생존 슬롯 충전
     /// </summary>
     public void FinishPlayerAction()
     {
-        if (RemainingActions == 0) return;
+        if (IsRemainingActions == 0) return;
         // 방어와 다단 공격도 슬롯 하나로 처리
         IBattleCommand _command = m_orders[IsExecuted].command;
-        if (_command is SkillCommand _skill) Player.SpendMana(_skill.IsSkill.IsManaCost);
-        RemainingActions--;
+        if (_command is SkillCommand _skill) IsPlayerUnit.SpendMana(_skill.IsSkill.IsManaCost);
+        IsRemainingActions--;
         foreach (BattleSlot _slot in m_slots)
             if (_slot.IsOwner.IsAlive) _slot.Charge(IsCharge(_command));
 
-        if (RemainingActions != 0) return;
-        PlayerAtb = 0f;
-        Player.Buffs.EndOwnerTurn();
+        if (IsRemainingActions != 0) return;
+        IsPlayerAtb = 0f;
+        IsPlayerUnit.IsBuffs.EndOwnerTurn();
     }
 
     /// <summary>
@@ -347,11 +351,11 @@ public sealed class BattleTurn
     public void BeginEnemyTurn()
     {
         IsTarget.Consume();
-        Enemy.Buffs.BeginOwnerTurn();
+        IsEnemyUnit.IsBuffs.BeginOwnerTurn();
     }
 
     /// <summary>
     /// 적 턴 종료
     /// </summary>
-    public void EndEnemyTurn() => Enemy.Buffs.EndOwnerTurn();
+    public void EndEnemyTurn() => IsEnemyUnit.IsBuffs.EndOwnerTurn();
 }

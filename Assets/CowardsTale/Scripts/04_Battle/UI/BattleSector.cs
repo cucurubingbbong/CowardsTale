@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 원형 행동 버튼의 부채꼴 표시와 커서 강조
+/// 파이 메뉴 버튼 표시와 마우스 강조
 /// </summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPointerEnterHandler, IPointerExitHandler
@@ -29,7 +29,7 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
     [SerializeField, Min(0f)] private float m_hoverDistance;
 
     /// <summary>
-    /// 조각이 끝까지 나오는 시간(초)
+    /// 버튼 강조 시간(초)
     /// </summary>
     [SerializeField, Min(.01f)] private float m_hoverTime = .12f;
 
@@ -76,6 +76,7 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
         if (m_progress == _end) return;
         m_progress = Mathf.MoveTowards(m_progress, _end, Time.unscaledDeltaTime / m_hoverTime);
         float _angle = m_angle * Mathf.Deg2Rad;
+        // 부채꼴 중심 방향으로 밀어낼 거리
         Vector2 _direction = new Vector2(Mathf.Cos(_angle), Mathf.Sin(_angle));
         Vector2 _offset = _direction * Mathf.SmoothStep(0f, m_hoverDistance, m_progress);
         rectTransform.anchoredPosition += _offset - m_offset;
@@ -126,7 +127,7 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
     }
 
     /// <summary>
-    /// 같은 각도의 안쪽과 바깥쪽 꼭짓점을 띠 형태로 연결
+    /// 안쪽과 바깥쪽 정점을 연결해 부채꼴 생성
     /// </summary>
     /// <param name="argMesh">UI 메시 버퍼</param>
     protected override void OnPopulateMesh(VertexHelper argMesh)

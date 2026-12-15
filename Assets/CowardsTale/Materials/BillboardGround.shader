@@ -71,7 +71,7 @@ Shader "CowardsTale/2D/BillboardGround"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
             #include "BillboardLighting.hlsl"
 
-            // 엇갈린 돌의 줄눈과 빛을 받는 모서리. 먼 곳은 가는 선부터 감쇠
+            // 돌 틈과 모서리 명암 , 먼 곳은 가는 선부터 생략
             float StoneRelief(float2 world, float blur, float grain)
             {
                 float2 tile = world / max(_StoneSize.xy, 0.01) + (grain - 0.5) * 0.044;
@@ -91,7 +91,7 @@ Shader "CowardsTale/2D/BillboardGround"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 p = input.world;
-                // 한 칸은 바닥 충돌체의 반경. 바깥에는 돌 대신 숲 바닥을 채움
+                // 바닥 충돌체 반경 기준으로 돌길과 숲 경계 계산
                 float2 edge = abs(input.uv);
                 float border = max(edge.x, edge.y);
                 float blur = smoothstep(0.55, 1.4, abs(input.depth) / _FocusRange);
@@ -103,7 +103,7 @@ Shader "CowardsTale/2D/BillboardGround"
                 float edgeNoise = weather * 0.15 + grain * 0.08;
                 float moss = smoothstep(0.85, 1.13, min(border, trail) + edgeNoise);
 
-                // 빛이 드는 안뜰, 돌 틈의 이끼, 숲 아래 낙엽
+                // 빛과 이끼 비율에 따른 바닥 색깔 설정
                 float pool = saturate(1 - 0.55 * dot(edge, edge));
                 float3 stone = lerp(_Ambient.rgb, _Sunlit.rgb, pool * (0.28 + 0.72 * sun));
                 float3 grass = _Foliage.rgb * (0.61 + 0.7 * sun + 0.4 * weather);
@@ -135,7 +135,7 @@ Shader "CowardsTale/2D/BillboardGround"
 
             half4 FragNormals(Varyings input) : SV_Target
             {
-                // 눕힌 바닥 스프라이트의 앞면, 월드 위쪽
+                // 바닥 노멀은 월드 위쪽
                 half3 normalWS = TransformObjectToWorldNormal(float3(0, 0, -1));
                 return half4(normalWS * 0.5 + 0.5, input.color.a);
             }

@@ -15,15 +15,39 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// </summary>
     private enum Menu
     {
+        /// <summary>
+        /// 메뉴 닫힘
+        /// </summary>
         None,
+
+        /// <summary>
+        /// 파이 메뉴
+        /// </summary>
         Action,
+
+        /// <summary>
+        /// 기본 공격 목록
+        /// </summary>
         Attack,
+
+        /// <summary>
+        /// 스킬 목록
+        /// </summary>
         Skill,
+
+        /// <summary>
+        /// 거리 조절
+        /// </summary>
         Move,
+
         /// <summary>
         /// 방어 확인
         /// </summary>
         Guard,
+
+        /// <summary>
+        /// 도주 확인
+        /// </summary>
         Escape
     }
 
@@ -198,7 +222,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// <summary>
     /// 현재 턴
     /// </summary>
-    private BattleTurn IsTurn => m_battle.Turn;
+    private BattleTurn IsTurn => m_battle.IsTurn;
 
     /// <summary>
     /// 공격 대상을 고를 수 있는 메뉴인지
@@ -221,13 +245,13 @@ public sealed class BattleSelectionView : MonoBehaviour
     private void OnEnable() => m_detail.IsGrid.Selected += Inspect;
 
     /// <summary>
-    /// 첫 선택은 원형 메뉴, 메뉴를 연 뒤에는 플레이어 정보 표시
+    /// 파이 선택 , 메뉴가 열려 있으면 정보 표시
     /// </summary>
     public void SelectPlayer()
     {
         if (IsInspecting && m_info.IsFirstSlot < 0) CloseInfo();
-        else if (m_battle.CanChoose && m_menu == Menu.None && !IsInspecting) Open(Menu.Action);
-        else Inspect(IsTurn.Player);
+        else if (m_battle.IsInputReady && m_menu == Menu.None && !IsInspecting) Open(Menu.Action);
+        else Inspect(IsTurn.IsPlayerUnit);
     }
 
     /// <summary>
@@ -251,7 +275,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     public void ShowEscape() => Open(Menu.Escape);
 
     /// <summary>
-    /// 예약 전, 턴마다 한 번 거리 조절
+    /// 예약 전 , 턴마다 한 번 거리 조절
     /// </summary>
     public void ShowMove()
     {
@@ -262,7 +286,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// <summary>
     /// 선택한 칸 수만큼 전진 또는 후퇴
     /// </summary>
-    /// <param name="argStep">전진은 양수, 후퇴는 음수</param>
+    /// <param name="argStep">전진은 양수 , 후퇴는 음수</param>
     public void Move(int argStep)
     {
         if (m_battle.TryMove(argStep)) Open(Menu.Action);
@@ -270,15 +294,15 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 원형 메뉴와 상세 메뉴 전환, 다음 적 행동 예고
+    /// 원형 메뉴와 상세 메뉴 전환 , 다음 적 행동 예고
     /// </summary>
     /// <param name="argMenu">열 메뉴</param>
     private void Open(Menu argMenu)
     {
-        if (argMenu != Menu.None && !m_battle.CanChoose) return;
+        if (argMenu != Menu.None && !m_battle.IsInputReady) return;
         // 공격, 스킬, 방어는 예약 한 칸 필요
         bool _reserve = argMenu == Menu.Attack || argMenu == Menu.Skill || argMenu == Menu.Guard;
-        if (_reserve && IsTurn.IsCount == BattleTurn.ActionsPerTurn)
+        if (_reserve && IsTurn.IsCount == BattleTurn.m_actionsPerTurn)
         {
             Notify();
             return;
@@ -296,6 +320,8 @@ public sealed class BattleSelectionView : MonoBehaviour
         m_guard.SetActive(argMenu == Menu.Guard);
         m_escape.SetActive(argMenu == Menu.Escape);
         m_clash.Focus(argMenu == Menu.Action);
+
+        // 공격 대상을 지정할 때만 적 슬롯 표시
         foreach (BattleSlotView _slot in m_slots) _slot.gameObject.SetActive(IsAiming);
 
         if (m_detail.gameObject.activeSelf) Target(IsPriority());
@@ -303,10 +329,10 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 남은 적 슬롯 중 다음 행동 시 ATB가 가장 높은 슬롯
+    /// 다음 행동 기준 ATB가 가장 높은 적 슬롯
     /// </summary>
-    /// <param name="argEnemy">선택한 적, 비어 있으면 생존한 적 전체</param>
-    /// <returns>전장 슬롯 번호, 대상이 없으면 -1</returns>
+    /// <param name="argEnemy">선택한 적 , 비어 있으면 생존한 적 전체</param>
+    /// <returns>전장 슬롯 번호 , 대상이 없으면 -1</returns>
     private int IsPriority(BattleUnit argEnemy = null)
     {
         // 앞서 예약한 합으로 소모되는 슬롯도 반영
@@ -337,7 +363,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 지도와 전장에서 같은 유닛을 선택하면 같은 구도와 정보 표시
+    /// 지도 또는 전장에서 선택한 유닛 정보 표시
     /// </summary>
     /// <param name="argUnit">살펴볼 생존 유닛</param>
     private void Inspect(BattleUnit argUnit)
@@ -346,18 +372,18 @@ public sealed class BattleSelectionView : MonoBehaviour
 
         // 같은 적을 다시 살펴볼 때 직접 지정한 슬롯 유지
         bool _book = m_detail.gameObject.activeSelf;
-        bool _player = argUnit == IsTurn.Player;
+        bool _player = argUnit == IsTurn.IsPlayerUnit;
         int _first = -1;
         BattleUnitView _view = m_player;
         if (!_player)
         {
-            // 다른 적을 고르면 그 적의 다음 행동이 가장 빠른 슬롯 지정
+            // 대상 변경 시 예상 ATB가 높은 슬롯 선택
             int _index = IsPriority(argUnit);
             if (_index < 0) return;
             int _enemy = IsTurn.IsSlots[_index].IsEnemyIndex;
             _first = _enemy * 2;
             _view = m_enemies[_enemy];
-            if (_book && IsTurn.Enemy != argUnit) Aim(_index);
+            if (_book && IsTurn.IsEnemyUnit != argUnit) Aim(_index);
         }
 
         if (_book) m_detail.ShowPosition(IsTurn, argUnit, _view.IsName);
@@ -371,7 +397,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// <summary>
     /// 정보 창에서 같은 적의 공격 슬롯 변경
     /// </summary>
-    /// <param name="argRow">정보 창의 위, 아래 줄 순서</param>
+    /// <param name="argRow">정보 창의 위 , 아래 줄 순서</param>
     public void PickSlot(int argRow)
     {
         if (!IsInspecting || !IsAiming || m_info.IsFirstSlot < 0 || argRow < 0 || argRow > 1) return;
@@ -380,9 +406,9 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 정보 확인 전후 머리 위 표시와 발밑 게이지 전환
+    /// 이름표와 발밑 게이지 표시 전환
     /// </summary>
-    /// <param name="argSubject">살펴볼 유닛, 비어 있으면 전체 복원</param>
+    /// <param name="argSubject">살펴볼 유닛 , 비어 있으면 전체 복원</param>
     private void ShowStatus(BattleUnitView argSubject)
     {
         m_player.ShowStatus(argSubject);
@@ -390,7 +416,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 예약을 유지한 채 정보 창만 닫고 메뉴 구도 복구
+    /// 정보 창 닫기 , 기존 예약 유지
     /// </summary>
     public void CloseInfo()
     {
@@ -399,8 +425,8 @@ public sealed class BattleSelectionView : MonoBehaviour
         ShowStatus(null);
         m_plan.SetActive(m_menu == Menu.Action && IsPending);
         m_clash.Focus(m_menu == Menu.Action);
-        if (m_detail.gameObject.activeSelf && IsTurn.Enemy != null)
-            m_detail.ShowPosition(IsTurn, IsTurn.Enemy, m_enemies[IsTurn.IsTarget.IsEnemyIndex].IsName);
+        if (m_detail.gameObject.activeSelf && IsTurn.IsEnemyUnit != null)
+            m_detail.ShowPosition(IsTurn, IsTurn.IsEnemyUnit, m_enemies[IsTurn.IsTarget.IsEnemyIndex].IsName);
     }
 
     /// <summary>
@@ -409,7 +435,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// <param name="argIndex">적 공격 슬롯 번호</param>
     public void Target(int argIndex)
     {
-        if (!m_battle.CanChoose || !m_detail.gameObject.activeSelf || argIndex < 0 || argIndex >= IsTurn.IsSlots.Count) return;
+        if (!m_battle.IsInputReady || !m_detail.gameObject.activeSelf || argIndex < 0 || argIndex >= IsTurn.IsSlots.Count) return;
         // 쓰러진 적의 슬롯은 지도와 공격 예고에서 제외
         BattleSlot _target = IsTurn.IsSlots[argIndex];
         if (!_target.IsOwner.IsAlive) return;
@@ -425,6 +451,8 @@ public sealed class BattleSelectionView : MonoBehaviour
     {
         m_battle.Aim(IsTurn.IsSlots[argIndex]);
         m_detail.Repaint(m_battle, m_slots[argIndex].IsName, m_smite);
+
+        // 선택한 슬롯만 밑줄 표시
         for (int _i = 0; _i < m_slots.Length; _i++)
             m_slots[_i].Repaint(IsTurn.IsSlots[_i], _i == argIndex);
     }
@@ -464,7 +492,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 성공하면 목록 복귀, 실패하면 현 위치 유지
+    /// 성공하면 목록 복귀 , 실패하면 현 위치 유지
     /// </summary>
     /// <param name="argBefore">선택 전의 예약 수</param>
     private void FinishChoice(int argBefore)
@@ -479,7 +507,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// <param name="argIndex">취소할 첫 칸</param>
     public void Revise(int argIndex)
     {
-        if (!m_battle.CanChoose || argIndex < IsTurn.IsExecuted || argIndex >= IsTurn.IsCount) return;
+        if (!m_battle.IsInputReady || argIndex < IsTurn.IsExecuted || argIndex >= IsTurn.IsCount) return;
         IsTurn.UndoFrom(argIndex);
         Open(Menu.Action);
     }
@@ -489,7 +517,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     /// </summary>
     public void Commit()
     {
-        if (!m_battle.CanChoose || !IsPending) return;
+        if (!m_battle.IsInputReady || !IsPending) return;
         Open(Menu.None);
         m_battle.Commit();
     }
@@ -504,7 +532,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 정보 창, 상세 메뉴, 예약, 플레이어 선택 순서로 취소
+    /// 정보 창 , 메뉴 , 예약 , 플레이어 순으로 취소
     /// </summary>
     public void Cancel()
     {
@@ -520,7 +548,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 우클릭 취소와 원형 메뉴 방향키 입력, 알림 페이드
+    /// 우클릭 취소와 원형 메뉴 방향키 입력 , 알림 페이드
     /// </summary>
     private void Update()
     {
@@ -546,7 +574,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     private void LateUpdate()
     {
         // 행동권이 남으면 다음 명령부터 이어서 선택
-        bool _ready = m_battle.CanChoose;
+        bool _ready = m_battle.IsInputReady;
         if (_ready && !m_wasReady && IsTurn.IsExecuted > 0) Open(Menu.Action);
         if (!_ready && m_wasReady) Open(Menu.None);
         if (IsInspecting)
@@ -567,10 +595,10 @@ public sealed class BattleSelectionView : MonoBehaviour
         DrawUnits();
         if (m_menu == Menu.Action && !IsInspecting) FitWheel();
         m_turn.SetText("{0}턴     남은 행동  {1}회", Mathf.Max(1, IsTurn.IsRound),
-            _ready ? BattleTurn.ActionsPerTurn - IsTurn.IsCount : IsTurn.RemainingActions);
+            _ready ? BattleTurn.m_actionsPerTurn - IsTurn.IsCount : IsTurn.IsRemainingActions);
         m_result.SetActive(m_battle.IsFinished);
         if (!m_result.activeSelf) return;
-        m_outcome.text = IsTurn.Player.IsAlive ? "전투 승리" : "전투 패배";
+        m_outcome.text = IsTurn.IsPlayerUnit.IsAlive ? "전투 승리" : "전투 패배";
         m_returnLabel.text = GameSceneManager.Instance != null ? "필드 복귀" : "타이틀";
     }
 
@@ -590,7 +618,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 카메라 전환 중에도 머리 위 여백 안에 원형 메뉴 배치
+    /// 머리 위 여백에 맞춰 파이 메뉴 크기 조절
     /// </summary>
     private void FitWheel()
     {
@@ -599,19 +627,20 @@ public sealed class BattleSelectionView : MonoBehaviour
         RectTransform _canvas = (RectTransform)transform;
         Vector3 _bottom = _canvas.InverseTransformPoint(_wheel.position);
         float _height = _canvas.rect.yMax - _bottom.y;
+        // 머리 위를 기준으로 좌우 중 좁은 쪽에 맞춤
         float _width = Mathf.Min(_bottom.x - _canvas.rect.xMin, _canvas.rect.xMax - _bottom.x) * 2f;
         float _scale = Mathf.Min(_width / _wheel.rect.width, _height / _wheel.rect.height);
         _wheel.localScale = Vector3.one * Mathf.Clamp01(_scale);
     }
 
     /// <summary>
-    /// 유닛 위치와 발밑 게이지, 마우스가 가리키는 슬롯 표시
+    /// 유닛 위치와 게이지 , 대상 슬롯 갱신
     /// </summary>
     private void DrawUnits()
     {
         // 화면 구도에 맞춘 발 위치
         bool _playing = m_clash.IsPlaying;
-        m_player.Repaint(m_camera, IsTurn.Player, IsTurn.PlayerAtb, _playing, false);
+        m_player.Repaint(m_camera, IsTurn.IsPlayerUnit, IsTurn.IsPlayerAtb, _playing, false);
         for (int _i = 0; _i < m_enemies.Length; _i++)
         {
             // 두 슬롯 중 높은 충전량을 발밑에 표시
@@ -620,7 +649,7 @@ public sealed class BattleSelectionView : MonoBehaviour
             float _atb = Mathf.Max(_slot.IsAtb, IsTurn.IsSlots[_first + 1].IsAtb);
             bool _hover = m_slots[_first].IsPointed || m_slots[_first + 1].IsPointed;
             m_enemies[_i].Repaint(m_camera, _slot.IsOwner, _atb, _playing, _hover);
-            m_enemies[_i].Mark(IsTurn.IsDistance(_slot.IsOwner), IsAiming && IsTurn.Enemy == _slot.IsOwner);
+            m_enemies[_i].Mark(IsTurn.IsDistance(_slot.IsOwner), IsAiming && IsTurn.IsEnemyUnit == _slot.IsOwner);
         }
 
         // 평소에는 표식만 남기고 슬롯을 가리킬 때만 연결선 표시
@@ -631,7 +660,7 @@ public sealed class BattleSelectionView : MonoBehaviour
                 if (!m_slots[_i].IsPointed) continue;
                 m_link.gameObject.SetActive(true);
                 m_link.Connect(m_player.IsCenter + m_player.transform.TransformVector(Vector3.right * 55f),
-                    m_slots[_i].IsPosition, IsTurn.IsForecast(IsTurn.IsSlots[_i]) >= BattleTurn.ClashStart);
+                    m_slots[_i].IsPosition, IsTurn.IsForecast(IsTurn.IsSlots[_i]) >= BattleTurn.m_clashStart);
                 return;
             }
         }
@@ -639,7 +668,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 예약한 행동의 그림과 이름, 대상 표시
+    /// 예약한 행동의 그림과 이름 , 대상 표시
     /// </summary>
     private void DrawOrders()
     {
@@ -657,11 +686,12 @@ public sealed class BattleSelectionView : MonoBehaviour
             var (_name, _icon) = _order.command switch
             {
                 AttackCommand _attack => (_attack.IsName, m_attackIcon),
-                SkillCommand _skill => (_skill.IsSkill.SkillName, m_skillIcon),
+                SkillCommand _skill => (_skill.IsSkill.IsSkillName, m_skillIcon),
                 _ => ("방어", m_guardIcon)
             };
             m_orderIcons[_i].sprite = _icon;
             m_orderIcons[_i].enabled = true;
+            // 예약 대상의 슬롯 이름 표시
             for (int _j = 0; _j < m_slots.Length; _j++)
                 if (IsTurn.IsSlots[_j] == _order.target) _name += "   " + m_slots[_j].IsName;
             m_orders[_i].text = $"{_i + 1}   {_name}";
@@ -685,7 +715,7 @@ public sealed class BattleSelectionView : MonoBehaviour
     }
 
     /// <summary>
-    /// 필드로 복귀, 전투 씬 단독 실행 시 타이틀에서 초기화
+    /// 필드 복귀 , 전투 씬 단독 실행 시 타이틀로 이동
     /// </summary>
     private void Leave()
     {

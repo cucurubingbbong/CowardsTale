@@ -2,12 +2,14 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 선택된 상대에게 지정한 위력으로 공격함
+/// 스킬 공격 효과
 /// </summary>
 [Serializable]
 public sealed class AttackEffect : SkillEffect
 {
-    // 공격력 버프가 적용되기 전 스킬 위력
+    /// <summary>
+    /// 버프 적용 전 위력
+    /// </summary>
     [SerializeField, Min(0)] private int m_power = 10;
 
     /// <summary>
@@ -15,6 +17,11 @@ public sealed class AttackEffect : SkillEffect
     /// </summary>
     public int IsPower => m_power;
 
+    /// <summary>
+    /// 스킬 공격 판정
+    /// </summary>
+    /// <param name="argContext">시전자와 공격 대상</param>
+    /// <returns>공격 판정과 실제 피해량</returns>
     public override BattleEffectResult Apply(BattleActionContext argContext)
     {
         return argContext.ResolveAttack(m_power, this);

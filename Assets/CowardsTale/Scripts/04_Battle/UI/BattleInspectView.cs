@@ -10,7 +10,7 @@ using Image = UnityEngine.UI.Image;
 public sealed class BattleInspectView : MonoBehaviour
 {
     /// <summary>
-    /// 체력, 마나 또는 ATB 한 줄
+    /// 체력 , 마나 또는 ATB 한 줄
     /// </summary>
     [Serializable]
     private class Gauge
@@ -73,7 +73,7 @@ public sealed class BattleInspectView : MonoBehaviour
     [SerializeField] private Gauge m_hp;
 
     /// <summary>
-    /// 플레이어는 마나와 ATB, 적은 두 슬롯의 ATB
+    /// 플레이어는 마나와 ATB , 적은 두 슬롯의 ATB
     /// </summary>
     [SerializeField] private Gauge[] m_rows;
 
@@ -98,27 +98,27 @@ public sealed class BattleInspectView : MonoBehaviour
     [SerializeField] private Image[] m_selected;
 
     /// <summary>
-    /// 표시 중인 적의 첫 슬롯 번호, 플레이어는 -1
+    /// 표시 중인 적의 첫 슬롯 번호 , 플레이어는 -1
     /// </summary>
     public int IsFirstSlot { get; private set; }
 
     /// <summary>
-    /// 캐릭터가 바라보는 방향에 정보 창 배치
+    /// 선택한 유닛 맞은편에 정보 창 표시
     /// </summary>
     /// <param name="argTurn">현재 전투</param>
     /// <param name="argName">전장 표시명</param>
-    /// <param name="argFirst">첫 슬롯 번호, 플레이어는 -1</param>
+    /// <param name="argFirst">첫 슬롯 번호 , 플레이어는 -1</param>
     /// <param name="argBook">하단 수첩이 열려 있는지</param>
     public void Show(BattleTurn argTurn, string argName, int argFirst, bool argBook)
     {
         IsFirstSlot = argFirst;
         // 적의 두 슬롯은 체력과 능력치 공유
         bool _player = argFirst < 0;
-        BattleUnit _unit = _player ? argTurn.Player : argTurn.IsSlots[argFirst].IsOwner;
+        BattleUnit _unit = _player ? argTurn.IsPlayerUnit : argTurn.IsSlots[argFirst].IsOwner;
         m_name.text = argName;
         m_distance.text = _player ? "플레이어" : $"거리  {argTurn.IsDistance(_unit)}칸";
-        m_power.SetText("공격력   {0}", _unit.GetAttackPower(_unit.BaseAttack));
-        m_defense.SetText("방어력   {0}", _unit.Defense);
+        m_power.SetText("공격력   {0}", _unit.IsAttackPower(_unit.IsBaseAttack));
+        m_defense.SetText("방어력   {0}", _unit.IsDefense);
         m_hp.Repaint(_unit.IsHp, _unit.IsMaxHp);
         m_rows[0].m_fill.color = _player ? m_mana : m_rows[1].m_fill.color;
         m_marks.SetActive(!_player);
@@ -158,16 +158,16 @@ public sealed class BattleInspectView : MonoBehaviour
     }
 
     /// <summary>
-    /// 충전 중에도 실제 ATB 표시, 공격 지정 시 해당 슬롯 강조
+    /// 현재 ATB 갱신과 선택한 슬롯 강조
     /// </summary>
     /// <param name="argTurn">현재 전투</param>
     /// <param name="argSlots">전장 슬롯 표시 순서</param>
     /// <param name="argAiming">공격 대상을 지정할 수 있는지</param>
     public void Repaint(BattleTurn argTurn, BattleSlotView[] argSlots, bool argAiming)
     {
-        // 플레이어를 살펴봐도 적 슬롯은 그대로 유지
+        // 플레이어의 두 번째 줄은 현재 ATB
         bool _player = IsFirstSlot < 0;
-        if (_player) m_rows[1].Repaint(argTurn.PlayerAtb, BattleTurn.MaxAtb);
+        if (_player) m_rows[1].Repaint(argTurn.IsPlayerAtb, BattleTurn.m_maxAtb);
         for (int _i = 0; _i < m_rows.Length; _i++)
         {
             // 선택 가능한 적 슬롯에만 클릭 허용
@@ -177,7 +177,7 @@ public sealed class BattleInspectView : MonoBehaviour
             m_selected[_i].enabled = _pick && argTurn.IsSlots[_index] == argTurn.IsTarget;
             if (_player) continue;
             m_rows[_i].m_name.text = argSlots[_index].IsName;
-            m_rows[_i].Repaint(argTurn.IsSlots[_index].IsAtb, BattleTurn.MaxAtb);
+            m_rows[_i].Repaint(argTurn.IsSlots[_index].IsAtb, BattleTurn.m_maxAtb);
         }
     }
 }

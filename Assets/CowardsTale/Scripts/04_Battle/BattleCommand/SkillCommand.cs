@@ -1,24 +1,32 @@
 /// <summary>
-/// 지정된 스킬 에셋을 전투 행동 한 번으로 실행합니다.
+/// 스킬 사용 명령
 /// </summary>
 public sealed class SkillCommand : IBattleCommand
 {
-    // 시전자와 무관하게 재사용할 스킬 에셋
+    /// <summary>
+    /// 실행할 스킬
+    /// </summary>
     private readonly SkillData m_skill;
 
     /// <summary>
-    /// 예약한 스킬의 거리와 마나 확인용
+    /// 예약한 스킬
     /// </summary>
     public SkillData IsSkill => m_skill;
 
     /// <summary>
-    /// 실행할 스킬을 연결합니다.
+    /// 스킬 연결
     /// </summary>
-    /// <param name="argSkill">이 커맨드에서 실행할 스킬입니다.</param>
+    /// <param name="argSkill">사용할 스킬</param>
     public SkillCommand(SkillData argSkill)
     {
         m_skill = argSkill;
     }
+
+    /// <summary>
+    /// 스킬 실행
+    /// </summary>
+    /// <param name="argContext">시전자와 대상</param>
+    /// <returns>스킬에 등록된 효과별 판정 결과</returns>
     public BattleActionResolvedEvent Execute(BattleActionContext argContext)
     {
         return m_skill.Apply(argContext);

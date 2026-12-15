@@ -11,7 +11,7 @@ public sealed class BattleSlot
     public BattleUnit IsOwner { get; }
 
     /// <summary>
-    /// 전장 배치 순서, 0부터 시작
+    /// 전장 배치 순서 , 0부터 시작
     /// </summary>
     public int IsEnemyIndex { get; }
 
@@ -28,12 +28,12 @@ public sealed class BattleSlot
     /// <summary>
     /// 버프를 반영한 초당 충전량
     /// </summary>
-    public float IsSpeed => Mathf.Max(.01f, IsOwner.ChargeSpeed * m_speedRate);
+    public float IsSpeed => Mathf.Max(.01f, IsOwner.IsChargeSpeed * m_speedRate);
 
     /// <summary>
     /// 적 행동까지 남은 시간(초)
     /// </summary>
-    public float IsTimeLeft => (BattleTurn.MaxAtb - IsAtb) / IsSpeed;
+    public float IsTimeLeft => (BattleTurn.m_maxAtb - IsAtb) / IsSpeed;
 
     /// <summary>
     /// 적 공격 슬롯 초기화
@@ -47,7 +47,7 @@ public sealed class BattleSlot
         IsOwner = argOwner;
         IsEnemyIndex = argEnemyIndex;
         m_speedRate = argSpeedRate;
-        IsAtb = Mathf.Clamp(argAtb, 0f, BattleTurn.MaxAtb);
+        IsAtb = Mathf.Clamp(argAtb, 0f, BattleTurn.m_maxAtb);
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class BattleSlot
     /// <param name="argAmount">추가 충전량</param>
     internal void Charge(float argAmount)
     {
-        IsAtb = Mathf.Min(BattleTurn.MaxAtb, IsAtb + argAmount);
+        IsAtb = Mathf.Min(BattleTurn.m_maxAtb, IsAtb + argAmount);
     }
 
     /// <summary>

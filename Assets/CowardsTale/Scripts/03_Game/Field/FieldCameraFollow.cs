@@ -19,13 +19,13 @@ public sealed class FieldCameraFollow : MonoBehaviour
     [SerializeField] private BoxCollider m_field;
 
     /// <summary>
-    /// 카메라가 움직이지 않는 중심 반경, 월드 XZ 거리
+    /// 카메라가 움직이지 않는 중심 반경 , 월드 XZ 거리
     /// </summary>
     [Header("추적 범위")]
     [SerializeField] private Vector2 m_deadZone = new Vector2(0.18f, 0.12f);
 
     /// <summary>
-    /// 필드 가장자리에서 추적을 멈출 여백, 월드 XZ 거리
+    /// 필드 가장자리에서 추적을 멈출 여백 , 월드 XZ 거리
     /// </summary>
     [SerializeField] private Vector2 m_edgePadding = new Vector2(2.5f, 2.5f);
 
@@ -75,18 +75,18 @@ public sealed class FieldCameraFollow : MonoBehaviour
     }
 
     /// <summary>
-    /// 물리 보간 이후 추적하고 방향 표시와 상호작용 UI보다 먼저 갱신
+    /// 물리 보간 후 추적 , 방향과 UI 갱신 전
     /// </summary>
     private void LateUpdate()
     {
         if (m_target == null || m_field == null) return;
 
-        // 흔들림을 막기 위해 여유 범위를 넘은 거리만 반영
+        // 추적 범위를 벗어난 거리만 반영
         Vector2 _target = new Vector2(m_target.position.x, m_target.position.z);
         Vector2 _margin = Vector2.Max(m_deadZone, Vector2.zero);
         m_focus = IsClampedFocus(Vector2.Max(_target - _margin, Vector2.Min(_target + _margin, m_focus)));
 
-        // 프레임마다 직전 속도를 이어서 감속
+        // 이전 프레임의 이동 속도로 보간
         Vector3 _center = transform.position - m_offset;
         Vector2 _current = new Vector2(_center.x, _center.z);
         MoveCamera(Vector2.SmoothDamp(_current, m_focus, ref m_velocity, m_smoothTime));

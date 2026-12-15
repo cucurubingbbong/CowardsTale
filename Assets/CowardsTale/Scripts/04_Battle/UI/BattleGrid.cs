@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 전장의 칸과 생존 유닛 표시
+/// 전투 지도 표시와 유닛 선택
 /// </summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointerMoveHandler, IPointerExitHandler
@@ -25,7 +25,7 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
     private BattleUnit m_pointed;
 
     /// <summary>
-    /// 가로 13칸, 세로 9칸의 한 칸 크기
+    /// 가로 13칸 , 세로 9칸의 한 칸 크기
     /// </summary>
     private Vector2 IsStep => rectTransform.rect.size / new Vector2(13f, 9f);
 
@@ -62,18 +62,19 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
     }
 
     /// <summary>
-    /// 지도 중심을 원점으로 마우스 위치에 가장 가까운 말 확인
+    /// 마우스와 가장 가까운 유닛 확인
     /// </summary>
     /// <param name="argEvent">화면 좌표와 캔버스 카메라</param>
-    /// <returns>중심에서 0.9칸 안에 있는 유닛, 빈칸이면 null</returns>
+    /// <returns>중심에서 0.9칸 안에 있는 유닛 , 빈칸이면 null</returns>
     private BattleUnit IsUnit(PointerEventData argEvent)
     {
+        // 지도 중심 기준 로컬 좌표
         if (m_turn == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
             rectTransform, argEvent.position, argEvent.enterEventCamera, out Vector2 _local)) return null;
 
-        // 작은 화면에서도 말 주변의 여백까지 선택 가능
+        // 한 칸 크기 기준으로 좌표 변환
         Vector2 _point = _local / IsStep;
-        BattleUnit _unit = m_turn.Player;
+        BattleUnit _unit = m_turn.IsPlayerUnit;
         float _distance = (_point - _unit.IsCell).sqrMagnitude;
         for (int _i = 0; _i < m_turn.IsSlots.Count; _i++)
         {
@@ -133,13 +134,13 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
     }
 
     /// <summary>
-    /// 바닥 X, Z를 가로 13칸, 세로 9칸에 표시, 점선은 선택한 적까지의 거리
+    /// 전장 XZ 좌표를 13×9 격자에 표시
     /// </summary>
     /// <param name="argMesh">캔버스 정점 버퍼</param>
     protected override void OnPopulateMesh(VertexHelper argMesh)
     {
         argMesh.Clear();
-        // 화면 중앙이 전장 원점
+        // 지도 가운데 칸이 전장 원점
         Vector2 _size = rectTransform.rect.size;
         Vector2 _step = IsStep;
         Draw(argMesh, Vector2.zero, _size, color);
@@ -150,7 +151,7 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
         if (m_turn == null) return;
 
         // 이동할 수 있는 칸은 옅은 초록색
-        Vector2 _player = Vector2.Scale(m_turn.Player.IsCell, _step);
+        Vector2 _player = Vector2.Scale(m_turn.IsPlayerUnit.IsCell, _step);
         if (!m_turn.IsMoved && m_turn.IsCount == m_turn.IsExecuted)
         {
             for (int _direction = -2; _direction <= 2; _direction += 4)
@@ -163,15 +164,15 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
         // 거리 한 칸마다 점 하나, 양 끝은 유닛 표시
         Color _ink = m_line;
         _ink.a = 1f;
-        if (m_turn.Enemy != null)
+        if (m_turn.IsEnemyUnit != null)
         {
             // 현재 선택한 적까지의 전장 거리
-            int _distance = m_turn.IsDistance(m_turn.Enemy);
-            Vector2 _target = Vector2.Scale(m_turn.Enemy.IsCell, _step);
+            int _distance = m_turn.IsDistance(m_turn.IsEnemyUnit);
+            Vector2 _target = Vector2.Scale(m_turn.IsEnemyUnit.IsCell, _step);
             for (int _i = 1; _i < _distance; _i++)
                 Draw(argMesh, Vector2.Lerp(_player, _target, (float)_i / _distance), Vector2.one * 3.5f, _ink);
         }
-        DrawUnit(argMesh, m_turn.Player, m_player, _ink);
+        DrawUnit(argMesh, m_turn.IsPlayerUnit, m_player, _ink);
 
         // 같은 유닛의 슬롯은 한 번만 표시
         BattleUnit _last = null;
@@ -184,7 +185,7 @@ public sealed class BattleGrid : MaskableGraphic, IPointerClickHandler, IPointer
     }
 
     /// <summary>
-    /// 선택한 말은 먹선, 마우스 아래는 노란색으로 강조
+    /// 선택 테두리 표시 , 마우스를 올리면 노란색
     /// </summary>
     /// <param name="argMesh">캔버스 정점 버퍼</param>
     /// <param name="argUnit">지도에 표시할 유닛</param>

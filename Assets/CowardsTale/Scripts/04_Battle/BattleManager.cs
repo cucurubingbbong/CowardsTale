@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 전투 유닛 생성, 행동 예약과 연출 순서 관리
+/// 전투 유닛 생성 , 행동 예약과 연출 순서 관리
 /// </summary>
 public class BattleManager : MonoBehaviour
 {
     /// <summary>
-    /// 적 스킬, 비어 있으면 기본 공격
+    /// 적 스킬 , 비어 있으면 기본 공격
     /// </summary>
     [SerializeField] private SkillData m_enemySkill;
 
@@ -40,7 +40,7 @@ public class BattleManager : MonoBehaviour
     /// <summary>
     /// 플레이어 시작 충전량
     /// </summary>
-    [SerializeField, Range(0f, BattleTurn.MaxAtb)] private float m_playerAtb = 70f;
+    [SerializeField, Range(0f, BattleTurn.m_maxAtb)] private float m_playerAtb = 70f;
 
     /// <summary>
     /// 슬라임 한 마리의 체력
@@ -81,44 +81,44 @@ public class BattleManager : MonoBehaviour
     /// <summary>
     /// 현재 진행 상태
     /// </summary>
-    private BattleState m_state = BattleState.Charging;
+    private BattleState m_state = BattleState.m_charging;
 
     /// <summary>
     /// 전투 정보
     /// </summary>
-    internal BattleTurn Turn { get; private set; }
+    internal BattleTurn IsTurn { get; private set; }
 
     /// <summary>
     /// 지정한 슬롯의 충전량
     /// </summary>
-    public float EnemyAtb => Turn.EnemyAtb;
+    public float IsEnemyAtb => IsTurn.IsEnemyAtb;
 
     /// <summary>
     /// 남은 행동 수
     /// </summary>
-    public int RemainingActions => Turn.RemainingActions;
+    public int IsRemainingActions => IsTurn.IsRemainingActions;
 
     /// <summary>
     /// 선택한 상대와 합이 가능한지
     /// </summary>
-    public bool CanClash => Turn.CanClash;
+    public bool IsClash => IsTurn.IsClash;
 
     /// <summary>
     /// 행동을 선택하거나 수정할 수 있는지
     /// </summary>
-    public bool CanChoose => m_state == BattleState.PlayerInput;
+    public bool IsInputReady => m_state == BattleState.m_playerInput;
 
     /// <summary>
     /// 마지막 연출까지 끝났는지
     /// </summary>
-    public bool IsFinished => !m_clashView.IsPlaying && Turn.IsOver;
+    public bool IsFinished => !m_clashView.IsPlaying && IsTurn.IsOver;
 
     /// <summary>
     /// 유닛별 체력과 슬롯별 ATB 초기화
     /// </summary>
     private void Awake()
     {
-        // 한 마리의 두 슬롯은 같은 유닛 참조
+        // 적 한 마리당 슬롯 2개
         BattleSlot[] _slots = new BattleSlot[m_startAtb.Length * 2];
         float _speed = Mathf.Max(.1f, m_slotSpeed.x);
         for (int _i = 0; _i < m_startAtb.Length; _i++)
@@ -128,9 +128,9 @@ public class BattleManager : MonoBehaviour
             _slots[_i * 2] = new BattleSlot(_slime, _i, m_startAtb[_i].x);
             _slots[_i * 2 + 1] = new BattleSlot(_slime, _i, m_startAtb[_i].y, m_slotSpeed.y / _speed);
         }
-        // 배치된 캐릭터의 발 위치에서 거리 계산
+        // 발 위치 기준으로 시작 칸 설정
         BattleUnit _player = new BattleUnit(10, 0, m_playerSpeed, m_playerHp, m_playerMana, m_clashView.IsPlayerCell);
-        Turn = new BattleTurn(_player, m_playerAtb, _slots);
+        IsTurn = new BattleTurn(_player, m_playerAtb, _slots);
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class BattleManager : MonoBehaviour
     /// <param name="argSlot">화면에서 고른 적 슬롯</param>
     internal void Aim(BattleSlot argSlot)
     {
-        if (CanChoose && argSlot.IsOwner.IsAlive) Turn.Aim(argSlot);
+        if (IsInputReady && argSlot.IsOwner.IsAlive) IsTurn.Aim(argSlot);
     }
 
     /// <summary>
@@ -170,8 +170,8 @@ public class BattleManager : MonoBehaviour
     /// <returns>이동 성공 여부</returns>
     public bool TryMove(int argStep)
     {
-        if (!CanChoose || !Turn.TryMove(argStep)) return false;
-        m_clashView.MovePlayer(Turn.Player.IsCell);
+        if (!IsInputReady || !IsTurn.TryMove(argStep)) return false;
+        m_clashView.MovePlayer(IsTurn.IsPlayerUnit.IsCell);
         return true;
     }
 
@@ -191,7 +191,7 @@ public class BattleManager : MonoBehaviour
     /// <param name="argSkill">사용할 스킬</param>
     public void UseSkill(SkillData argSkill)
     {
-        if (!CanChoose || argSkill == null) return;
+        if (!IsInputReady || argSkill == null) return;
         if (!argSkill.IsConfigured)
         {
             Debug.LogWarning($"스킬 효과 설정을 확인해 주세요. {argSkill.name}", argSkill);
@@ -221,52 +221,52 @@ public class BattleManager : MonoBehaviour
     /// </summary>
     public void Commit()
     {
-        if (!CanChoose || Turn.IsCount <= Turn.IsExecuted) return;
-        m_state = BattleState.Resolving;
+        if (!IsInputReady || IsTurn.IsCount <= IsTurn.IsExecuted) return;
+        m_state = BattleState.m_resolving;
         CheckReadyUnits();
     }
 
     /// <summary>
-    /// 연출 종료 후 적의 완충 슬롯, 남은 예약, 다음 충전 순서로 진행
+    /// 연출 후 완충된 적 , 남은 예약 , 충전 순으로 처리
     /// </summary>
     internal void CheckReadyUnits()
     {
-        if (m_clashView.IsPlaying || Turn.IsOver) return;
+        if (m_clashView.IsPlaying || IsTurn.IsOver) return;
 
-        // 동시에 찬 적 슬롯도 한 번에 하나만 실행
-        BattleSlot _next = Turn.IsNextEnemy();
-        if (_next.IsAtb >= BattleTurn.MaxAtb)
+        // 동시에 찬 슬롯은 하나씩 실행
+        BattleSlot _next = IsTurn.IsNextEnemy();
+        if (_next.IsAtb >= BattleTurn.m_maxAtb)
         {
-            Turn.Aim(_next);
+            IsTurn.Aim(_next);
             ResolveEnemyAction();
             return;
         }
 
-        if (RemainingActions == 0)
+        if (IsRemainingActions == 0)
         {
-            if (Turn.PlayerAtb < BattleTurn.MaxAtb)
+            if (IsTurn.IsPlayerAtb < BattleTurn.m_maxAtb)
             {
-                m_state = BattleState.Charging;
+                m_state = BattleState.m_charging;
                 return;
             }
-            Turn.BeginPlayerTurn();
+            IsTurn.BeginPlayerTurn();
         }
 
-        // 앞선 공격으로 대상이 죽었다면 남은 행동권을 돌려주고 다시 선택
-        if (Turn.IsExecuted < Turn.IsCount)
+        // 대상이 쓰러지면 미실행 예약 취소
+        if (IsTurn.IsExecuted < IsTurn.IsCount)
         {
             // 방어는 별도 공격 대상 없음
-            var _order = Turn.IsOrder(Turn.IsExecuted);
+            var _order = IsTurn.IsOrder(IsTurn.IsExecuted);
             if (_order.target == null || _order.target.IsOwner.IsAlive)
             {
-                Turn.Aim(_order.target ?? _next);
+                IsTurn.Aim(_order.target ?? _next);
                 ResolvePlayerAction(_order.command);
                 return;
             }
-            Turn.UndoFrom(Turn.IsExecuted);
+            IsTurn.UndoFrom(IsTurn.IsExecuted);
         }
-        Turn.Aim(_next);
-        m_state = BattleState.PlayerInput;
+        IsTurn.Aim(_next);
+        m_state = BattleState.m_playerInput;
     }
 
     /// <summary>
@@ -276,8 +276,8 @@ public class BattleManager : MonoBehaviour
     private void ResolvePlayerAction(IBattleCommand argCommand)
     {
         // 스킬과 기본 공격은 같은 대상과 판정 경로 사용
-        BattleActionResolvedEvent _result = argCommand.Execute(new BattleActionContext(Turn, true));
-        Turn.FinishPlayerAction();
+        BattleActionResolvedEvent _result = argCommand.Execute(new BattleActionContext(IsTurn, true));
+        IsTurn.FinishPlayerAction();
         Present(_result, true);
     }
 
@@ -286,14 +286,14 @@ public class BattleManager : MonoBehaviour
     /// </summary>
     private void ResolveEnemyAction()
     {
-        m_state = BattleState.Resolving;
-        Turn.BeginEnemyTurn();
+        m_state = BattleState.m_resolving;
+        IsTurn.BeginEnemyTurn();
 
         // 적 스킬이 비어 있으면 기본 공격
         IBattleCommand _command = m_enemySkill != null && m_enemySkill.IsConfigured
             ? IsSkillCommand(m_enemySkill) : m_attack;
-        BattleActionResolvedEvent _result = _command.Execute(new BattleActionContext(Turn, false));
-        Turn.EndEnemyTurn();
+        BattleActionResolvedEvent _result = _command.Execute(new BattleActionContext(IsTurn, false));
+        IsTurn.EndEnemyTurn();
         Present(_result, false);
     }
 
@@ -305,6 +305,6 @@ public class BattleManager : MonoBehaviour
     private void Present(BattleActionResolvedEvent argResult, bool argPlayer)
     {
         EventBus.Publish(argResult);
-        m_clashView.Play(argResult, Turn.IsTarget.IsEnemyIndex, argPlayer);
+        m_clashView.Play(argResult, IsTurn.IsTarget.IsEnemyIndex, argPlayer);
     }
 }

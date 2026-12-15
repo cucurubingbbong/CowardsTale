@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 빌보드의 화면 잘림 방지와 발밑 그림자 동기화
+/// 빌보드 표시 범위와 그림자 갱신
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpriteRenderer))]
@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class SpriteBillboard : MonoBehaviour
 {
     /// <summary>
-    /// 같은 부모 아래의 그림자 표시, 아이템과 잔상은 생략
+    /// 같은 부모 아래의 그림자 표시 , 아이템과 잔상은 생략
     /// </summary>
     [Header("바닥 그림자")]
     [SerializeField] private SpriteRenderer m_shadow;
@@ -58,7 +58,7 @@ public sealed class SpriteBillboard : MonoBehaviour
     }
 
     /// <summary>
-    /// 방향 전환과 합 연출 이후에 표시 범위와 그림자 갱신
+    /// 방향 전환과 합 연출 후 그림자 갱신
     /// </summary>
     private void LateUpdate()
     {
@@ -86,7 +86,7 @@ public sealed class SpriteBillboard : MonoBehaviour
     }
 
     /// <summary>
-    /// 피벗에서 가장 먼 모서리까지의 회전 범위와 그림자 연결
+    /// 피벗 기준 회전 범위 설정과 그림자 연결
     /// </summary>
     /// <param name="argSprite">현재 방향의 원본 스프라이트</param>
     private void BindSprite(Sprite argSprite)

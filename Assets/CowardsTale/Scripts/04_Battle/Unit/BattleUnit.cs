@@ -2,23 +2,29 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 전투에 참가한 유닛 한 명의 기본 능력치와 전투 상태
+/// 전투 유닛의 능력치와 현재 상태
 /// </summary>
 public sealed class BattleUnit
 {
-    // 버프 적용 전 기본 공격 위력
+    /// <summary>
+    /// 기본 공격력
+    /// </summary>
     private readonly int m_baseAttack;
 
-    // 버프 적용 전 기본 방어력
+    /// <summary>
+    /// 기본 방어력
+    /// </summary>
     private readonly int m_baseDefense;
 
-    // 버프 적용 전 초당 ATB 충전량
+    /// <summary>
+    /// 초당 기본 ATB 충전량
+    /// </summary>
     private readonly float m_baseChargeSpeed;
 
     /// <summary>
     /// 버프 컨트롤러
     /// </summary>
-    public BuffController Buffs { get; } = new BuffController();
+    public BuffController IsBuffs { get; } = new BuffController();
 
     /// <summary>
     /// 최대 체력
@@ -50,29 +56,35 @@ public sealed class BattleUnit
     /// </summary>
     public int IsMana { get; private set; }
 
-    // 방어 중인지
+    /// <summary>
+    /// 방어 중인지
+    /// </summary>
     public bool IsGuarding { get; private set; }
 
     /// <summary>
     /// 기본 공격력
     /// </summary>
-    public int BaseAttack => m_baseAttack;
-
-    // 버프 반영 방어력
-    public int Defense => m_baseDefense + Buffs.GetBonus(BuffStatType.Defense);
-
-    // 속도 반영 충전속도
-    public float ChargeSpeed => m_baseChargeSpeed + Buffs.GetBonus(BuffStatType.Speed);
+    public int IsBaseAttack => m_baseAttack;
 
     /// <summary>
-    /// 전투 상태를 가진 유닛 생성
+    /// 버프 적용 후 방어력
     /// </summary>
-    /// <param name="argBaseAttack">기본 공격 위력입니다</param>
-    /// <param name="argBaseDefense">기본 방어력입니다</param>
-    /// <param name="argBaseChargeSpeed">초당 기본 ATB 충전량입니다</param>
-    /// <param name="argMaxHp">시작 체력, 최소 1</param>
+    public int IsDefense => m_baseDefense + IsBuffs.IsBonus(BuffStatType.Defense);
+
+    /// <summary>
+    /// 버프 적용 후 초당 ATB 충전량
+    /// </summary>
+    public float IsChargeSpeed => m_baseChargeSpeed + IsBuffs.IsBonus(BuffStatType.Speed);
+
+    /// <summary>
+    /// 전투 유닛 초기화
+    /// </summary>
+    /// <param name="argBaseAttack">기본 공격력</param>
+    /// <param name="argBaseDefense">기본 방어력</param>
+    /// <param name="argBaseChargeSpeed">초당 기본 ATB 충전량</param>
+    /// <param name="argMaxHp">시작 체력 , 최소 1</param>
     /// <param name="argMana">시작 마나</param>
-    /// <param name="argCell">시작 칸, 월드 X와 Z 기준</param>
+    /// <param name="argCell">시작 칸 , 월드 X와 Z 기준</param>
     public BattleUnit(int argBaseAttack, int argBaseDefense, float argBaseChargeSpeed, int argMaxHp = 100,
         int argMana = 0, Vector2Int argCell = default)
     {
@@ -85,13 +97,13 @@ public sealed class BattleUnit
     }
 
     /// <summary>
-    /// 지정한 위력에 현재 유닛의 공격력 버프를 더함
+    /// 버프 적용 후 공격 위력 계산
     /// </summary>
-    /// <param name="argPower">기본 공격 또는 스킬에 설정된 위력입니다</param>
-    /// <returns>이번 공격에 사용할 최종 공격 위력입니다</returns>
-    public int GetAttackPower(int argPower)
+    /// <param name="argPower">버프 적용 전 위력</param>
+    /// <returns>버프가 적용된 공격 위력</returns>
+    public int IsAttackPower(int argPower)
     {
-        return argPower + Buffs.GetBonus(BuffStatType.Attack);
+        return argPower + IsBuffs.IsBonus(BuffStatType.Attack);
     }
 
     /// <summary>
@@ -102,7 +114,7 @@ public sealed class BattleUnit
     public int ApplyDamage(int argPower)
     {
         // 초과 피해 제외
-        int _damage = Math.Min(IsHp, Math.Max(0, argPower - Defense));
+        int _damage = Math.Min(IsHp, Math.Max(0, argPower - IsDefense));
         IsHp -= _damage;
         return _damage;
     }
@@ -120,13 +132,12 @@ public sealed class BattleUnit
     internal void SpendMana(int argCost) => IsMana = Math.Max(0, IsMana - argCost);
 
     /// <summary>
-    /// 방어상태 키기
+    /// 방어 시작
     /// </summary>
     public void BeginGuard() => IsGuarding = true;
 
     /// <summary>
-    /// 방어상태 해제하기
+    /// 방어 해제
     /// </summary>
     public void EndGuard() => IsGuarding = false;
-
 }

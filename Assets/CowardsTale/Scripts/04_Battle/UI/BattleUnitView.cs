@@ -3,7 +3,7 @@ using UnityEngine;
 using Image = UnityEngine.UI.Image;
 
 /// <summary>
-/// 발밑 상태, 머리 위 선택 영역과 빌보드 외곽선
+/// 발밑 상태 , 머리 위 선택 영역과 빌보드 외곽선
 /// </summary>
 public sealed class BattleUnitView : MonoBehaviour
 {
@@ -58,7 +58,7 @@ public sealed class BattleUnitView : MonoBehaviour
     [SerializeField] private SpriteRenderer m_tile;
 
     /// <summary>
-    /// 상대까지의 거리, 플레이어는 생략
+    /// 상대까지의 거리 , 플레이어는 생략
     /// </summary>
     [SerializeField] private TMP_Text m_distance;
 
@@ -88,12 +88,12 @@ public sealed class BattleUnitView : MonoBehaviour
     private int m_lastHp = -1;
 
     /// <summary>
-    /// 정보 창 뒤의 유닛을 숨기기 전 캐릭터와 발판의 투명도
+    /// 캐릭터와 발판의 기존 불투명도
     /// </summary>
     private Vector2 m_opacity;
 
     /// <summary>
-    /// 캐릭터와 발판을 함께 표시할 비율
+    /// 캐릭터와 발판의 표시 비율
     /// </summary>
     private float m_visibility = 1f;
 
@@ -115,7 +115,7 @@ public sealed class BattleUnitView : MonoBehaviour
     /// <summary>
     /// 정보 창과 겹치는 이름표와 게이지 표시 전환
     /// </summary>
-    /// <param name="argSubject">정보 창에서 살펴보는 유닛, 비어 있으면 전체 복원</param>
+    /// <param name="argSubject">정보 창에서 살펴보는 유닛 , 비어 있으면 전체 복원</param>
     public void ShowStatus(BattleUnitView argSubject)
     {
         m_head.gameObject.SetActive(argSubject == null);
@@ -128,7 +128,7 @@ public sealed class BattleUnitView : MonoBehaviour
     /// </summary>
     private void Update()
     {
-        // 그림이 숨겨지면 같은 영역의 클릭도 차단
+        // 선택 영역이 꺼진 유닛은 숨김
         float _target = m_body.gameObject.activeSelf ? 1f : 0f;
         if (m_visibility == _target) return;
         Fade(Mathf.MoveTowards(m_visibility, _target, Time.unscaledDeltaTime / .18f));
@@ -137,7 +137,7 @@ public sealed class BattleUnitView : MonoBehaviour
     /// <summary>
     /// 캐릭터와 발판의 원래 색을 유지한 채 투명도 조절
     /// </summary>
-    /// <param name="argRatio">0이면 숨김, 1이면 복원</param>
+    /// <param name="argRatio">0이면 숨김 , 1이면 복원</param>
     private void Fade(float argRatio)
     {
         // 발판마다 원래 투명도가 다름
@@ -178,7 +178,7 @@ public sealed class BattleUnitView : MonoBehaviour
         gameObject.SetActive(!argPlaying);
         if (argPlaying) return;
 
-        // 셰이더와 같은 카메라의 위쪽 축으로 발에서 머리까지 투영
+        // 카메라 위쪽 축 기준 발과 머리의 화면 좌표
         Vector3 _foot = argCamera.WorldToScreenPoint(m_actor.transform.position);
         Vector3 _top = argCamera.WorldToScreenPoint(m_actor.transform.position + argCamera.transform.up * m_size.y);
         transform.position = _foot;
@@ -194,7 +194,7 @@ public sealed class BattleUnitView : MonoBehaviour
             m_label.SetText("HP  {0} / {1}", m_lastHp, argUnit.IsMaxHp);
             m_hp.fillAmount = (float)m_lastHp / argUnit.IsMaxHp;
         }
-        m_atb.fillAmount = argAtb / BattleTurn.MaxAtb;
+        m_atb.fillAmount = argAtb / BattleTurn.m_maxAtb;
     }
 
     /// <summary>

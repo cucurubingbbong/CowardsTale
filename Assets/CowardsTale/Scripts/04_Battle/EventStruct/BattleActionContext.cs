@@ -1,27 +1,33 @@
 /// <summary>
-/// 이번 행동의 시전자와 상대를 묶어 효과에 전달
+/// 전투 행동에 필요한 시전자와 대상
 /// </summary>
 public readonly struct BattleActionContext
 {
-    // 이번 행동이 진행되는 전투
+    /// <summary>
+    /// 진행 중인 전투
+    /// </summary>
     private readonly BattleTurn m_turn;
 
-    // 시전자
-    public BattleUnit Actor { get; }
-
-    // 타겟
-    public BattleUnit Target { get; }
+    /// <summary>
+    /// 시전자
+    /// </summary>
+    public BattleUnit IsActor { get; }
 
     /// <summary>
-    /// 현재 행동 주체에 맞춰 시전자와 상대를 설정
+    /// 행동 대상
     /// </summary>
-    /// <param name="argTurn">현재 전투.</param>
+    public BattleUnit IsTarget { get; }
+
+    /// <summary>
+    /// 행동 순서에 따른 시전자와 대상 설정
+    /// </summary>
+    /// <param name="argTurn">현재 전투</param>
     /// <param name="argIsPlayerAction">플레이어의 행동이면 true</param>
     public BattleActionContext(BattleTurn argTurn, bool argIsPlayerAction)
     {
         m_turn = argTurn;
-        Actor = argIsPlayerAction ? argTurn.Player : argTurn.Enemy;
-        Target = argIsPlayerAction ? argTurn.Enemy : argTurn.Player;
+        IsActor = argIsPlayerAction ? argTurn.IsPlayerUnit : argTurn.IsEnemyUnit;
+        IsTarget = argIsPlayerAction ? argTurn.IsEnemyUnit : argTurn.IsPlayerUnit;
     }
 
     /// <summary>
@@ -33,15 +39,15 @@ public readonly struct BattleActionContext
     public BattleEffectResult ResolveAttack(int argPower, SkillEffect argSource = null)
     {
         // 합 여부는 행동권 소비 전의 대상 슬롯 기준
-        bool _isPlayer = Actor == m_turn.Player;
-        bool _isClash = _isPlayer && m_turn.CanClash;
+        bool _isPlayer = IsActor == m_turn.IsPlayerUnit;
+        bool _isClash = _isPlayer && m_turn.IsClash;
 
-        // 버프 정리
+        // 합에 참여한 적의 턴 시작
         if (_isClash) m_turn.BeginEnemyTurn();
 
         // 버프 적용 시점의 위력과 방어력
-        int _power = Actor.GetAttackPower(argPower);
-        int _defense = Target.Defense;
+        int _power = IsActor.IsAttackPower(argPower);
+        int _defense = IsTarget.IsDefense;
         int _counterPower = 0;
         BattleActionResult _result;
         // 실제 체력 감소량
@@ -50,30 +56,30 @@ public readonly struct BattleActionContext
         if (_isClash)
         {
             _result = BattleActionResult.Clash;
-            _counterPower = Target.GetAttackPower(Target.BaseAttack);
+            _counterPower = IsTarget.IsAttackPower(IsTarget.IsBaseAttack);
 
-            // 합 승자만 공격, 동률이면 양쪽 모두 피해 없음
-            if (_power > _counterPower) _damage = Target.ApplyDamage(_power);
-            else if (_power < _counterPower) _damage = Actor.ApplyDamage(_counterPower);
+            // 합 승자만 공격 , 무승부는 피해 없음
+            if (_power > _counterPower) _damage = IsTarget.ApplyDamage(_power);
+            else if (_power < _counterPower) _damage = IsActor.ApplyDamage(_counterPower);
 
-            Target.Buffs.FinishOwnerAttack();
+            IsTarget.IsBuffs.FinishOwnerAttack();
             m_turn.EndEnemyTurn();
         }
         else if (_isPlayer)
         {
             _result = BattleActionResult.OneSidedAttack;
-            _damage = Target.ApplyDamage(_power);
+            _damage = IsTarget.ApplyDamage(_power);
         }
         else
         {
-            _result = Target.IsGuarding ? BattleActionResult.GuardedEnemyAttack : BattleActionResult.EnemyAttack;
+            _result = IsTarget.IsGuarding ? BattleActionResult.GuardedEnemyAttack : BattleActionResult.EnemyAttack;
 
-            if (!Target.IsGuarding) _damage = Target.ApplyDamage(_power);
-            Target.EndGuard();
+            if (!IsTarget.IsGuarding) _damage = IsTarget.ApplyDamage(_power);
+            IsTarget.EndGuard();
         }
 
-        Actor.Buffs.FinishOwnerAttack();
+        IsActor.IsBuffs.FinishOwnerAttack();
 
-        return new BattleEffectResult(_result, Actor, Target, _power, argSource, _defense, _counterPower, _damage);
+        return new BattleEffectResult(_result, IsActor, IsTarget, _power, argSource, _defense, _counterPower, _damage);
     }
 }

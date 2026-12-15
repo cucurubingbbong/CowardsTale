@@ -2,13 +2,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 플레이어와 지정한 공격 슬롯을 잇는 곡선 화살표
+/// 플레이어와 적 슬롯 사이의 연결선
 /// </summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class BattleLink : MaskableGraphic
 {
     /// <summary>
-    /// 시작점과 끝점 사이에서 들어 올릴 높이
+    /// 연결선 높이
     /// </summary>
     [SerializeField] private float m_lift = 140f;
 
@@ -41,7 +41,7 @@ public sealed class BattleLink : MaskableGraphic
     }
 
     /// <summary>
-    /// 가장자리와 중심선을 같은 경로로 표시
+    /// 연결선 테두리와 안쪽 표시
     /// </summary>
     /// <param name="argMesh">UI 메시 버퍼</param>
     protected override void OnPopulateMesh(VertexHelper argMesh)
@@ -53,7 +53,7 @@ public sealed class BattleLink : MaskableGraphic
     }
 
     /// <summary>
-    /// 이차 베지어 곡선의 접선에 수직으로 두께 적용
+    /// 이차 베지어 곡선과 화살촉 그리기
     /// </summary>
     /// <param name="argMesh">UI 메시 버퍼</param>
     /// <param name="argWidth">화살표 선의 절반 너비</param>
@@ -65,6 +65,8 @@ public sealed class BattleLink : MaskableGraphic
         Vector2 _offset = Vector2.up * Mathf.Min(m_lift, _diff.magnitude * .45f);
         Vector2 _dir = (_diff - _offset * 2f).normalized;
         Vector2 _end = m_end - _dir * 18f;
+
+        // 곡선을 32구간으로 나눠 양쪽 정점 연결
         for (int _i = 0; _i <= 32; _i++)
         {
             // 곡선의 현재 점과 좌우 폭

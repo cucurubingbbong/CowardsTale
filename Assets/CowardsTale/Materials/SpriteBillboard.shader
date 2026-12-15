@@ -19,7 +19,7 @@ Shader "CowardsTale/2D/SpriteBillboard"
 
     SubShader
     {
-        // 정점의 원점과 축이 필요하므로 CPU에서 메시를 합치지 않음
+        // 스프라이트별 원점과 축 유지를 위해 배칭 제외
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" "DisableBatching"="True" }
         Cull Off
         ZWrite Off
@@ -56,14 +56,14 @@ Shader "CowardsTale/2D/SpriteBillboard"
             half4 normalAxes : TEXCOORD5;
         };
 
-        // 월드 Y축에 대한 두 축의 기울기에서 로컬 Z 회전만 추출
+        // 월드 Y축 기준으로 로컬 Z 회전 계산
         float2 RollAxes(float3 right, float3 up)
         {
             float2 roll = float2(up.y, right.y);
             return dot(roll, roll) > 0.00001 ? normalize(roll) : float2(1, 0);
         }
 
-        // 빛 반대쪽으로 눕힌 실루엣. 카메라가 돌아도 바닥의 투영 방향은 고정
+        // 광원 반대 방향으로 바닥에 그림자 투영
         float3 ProjectShadow(float3 pivot, float2 offset)
         {
             float2 ray = -_SunDirection.xz / max(0.05, _SunDirection.y);
@@ -81,7 +81,7 @@ Shader "CowardsTale/2D/SpriteBillboard"
             UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
             SetUpSpriteInstanceProperties();
 
-            // 스프라이트의 발 피벗, 크기, 좌우 반전과 연출 기울기 보존
+            // 발 피벗 , 크기 , 좌우 반전과 기울기 유지
             float3 pivot = TransformObjectToWorld(float3(0, 0, 0));
             float3 right = TransformObjectToWorldDir(float3(1, 0, 0), false);
             float3 up = TransformObjectToWorldDir(float3(0, 1, 0), false);
@@ -96,7 +96,7 @@ Shader "CowardsTale/2D/SpriteBillboard"
             }
             else
             {
-                // 피벗의 깊이는 유지하고 정점 간격만 카메라의 오른쪽과 위쪽에 배치
+                // 피벗 깊이를 유지한 채 카메라 축에 맞춰 정점 배치
                 float3 view = TransformWorldToView(pivot);
                 view.xy += offset;
                 output.positionCS = TransformWViewToHClip(view);
@@ -132,7 +132,7 @@ Shader "CowardsTale/2D/SpriteBillboard"
                 if (_GroundShadow > 0.5)
                     return half4(_ShadowColor.rgb, paint.a * _ShadowColor.a * (1 - _ShadowFade * input.height) * lerp(0.62, 1, input.sun));
 
-                // 빌보드 외곽의 빈 픽셀에만 화면 두께 기준으로 노란 테두리 표시
+                // 외곽의 투명한 픽셀에 노란 테두리 표시
                 if (_OutlineWidth > 0 && paint.a < 0.5)
                 {
                     float2 radius = fwidth(input.uv) * _OutlineWidth;

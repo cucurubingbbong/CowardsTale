@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 카메라에서 본 플레이어의 방향별 SD 표시
+/// 카메라 기준 플레이어 SD 방향 설정
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public class FieldAnimationController : MonoBehaviour
@@ -34,7 +34,7 @@ public class FieldAnimationController : MonoBehaviour
     private Camera m_camera;
 
     /// <summary>
-    /// 현재 방향 번호, -1은 표시 전
+    /// 현재 방향 번호 , -1은 표시 전
     /// </summary>
     private int m_directionIndex = -1;
 
@@ -69,7 +69,7 @@ public class FieldAnimationController : MonoBehaviour
     {
         if (m_camera == null || m_movement == null) return;
 
-        // 원근 카메라는 발에서 렌즈까지, 직교 카메라는 시선의 역방향
+        // 원근은 발에서 카메라 방향 , 직교는 시선 반대 방향
         Transform _camera = m_camera.transform;
         Vector3 _toCamera = m_camera.orthographic ? -_camera.forward : _camera.position - transform.position;
         _toCamera.y = 0f;
@@ -84,7 +84,7 @@ public class FieldAnimationController : MonoBehaviour
     }
 
     /// <summary>
-    /// 현재 구간을 벗어난 경우에만 그림 교체와 좌우 반전
+    /// 방향 변경 시 SD 교체와 좌우 반전
     /// </summary>
     /// <param name="argAngle">캐릭터 정면에서 카메라까지의 수평각(도)</param>
     private void UpdateDirectionSprite(float argAngle)
