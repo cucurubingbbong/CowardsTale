@@ -13,12 +13,22 @@ public sealed class BattleLink : MaskableGraphic
     [SerializeField] private float m_lift = 140f;
 
     /// <summary>
+    /// 적 슬롯을 가리키는 화살촉
+    /// </summary>
+    [SerializeField] private Image m_tip;
+
+    /// <summary>
+    /// 곡선 중간을 위로 당기는 거리
+    /// </summary>
+    private Vector2 m_offset;
+
+    /// <summary>
     /// 플레이어 쪽 시작점
     /// </summary>
     private Vector2 m_start;
 
     /// <summary>
-    /// 적 슬롯 쪽 끝점
+    /// 화살촉 안쪽의 선 끝점
     /// </summary>
     private Vector2 m_end;
 
@@ -34,9 +44,30 @@ public sealed class BattleLink : MaskableGraphic
         Vector2 _from = rectTransform.InverseTransformPoint(argStart);
         Vector2 _to = rectTransform.InverseTransformPoint(argEnd);
         color = argClash ? new Color(.36f, .86f, 1f) : new Color(1f, .83f, .27f);
-        if (_from == m_start && _to == m_end) return;
+        m_tip.color = color;
+        if (m_start == _from && m_tip.rectTransform.anchoredPosition == _to && m_tip.enabled) return;
+
+        // 가까운 대상은 선과 화살촉 숨김
+        Vector2 _gap = _to - _from;
+        if (_gap.sqrMagnitude < 1600f)
+        {
+            if (!m_tip.enabled) return;
+            m_tip.enabled = false;
+            SetVerticesDirty();
+            return;
+        }
+
+        // 끝점의 접선 방향으로 화살촉 회전
+        m_offset = Vector2.up * Mathf.Min(m_lift, _gap.magnitude * .45f);
+        Vector2 _dir = (_gap - m_offset * 2f).normalized;
+        RectTransform _tip = m_tip.rectTransform;
+        m_tip.enabled = true;
+        _tip.anchoredPosition = _to;
+        _tip.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_dir.y, _dir.x) * Mathf.Rad2Deg);
+
+        // 화살촉과 선이 겹치는 지점
         m_start = _from;
-        m_end = _to;
+        m_end = _to - _dir * (_tip.rect.width * .6f);
         SetVerticesDirty();
     }
 
@@ -47,32 +78,29 @@ public sealed class BattleLink : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper argMesh)
     {
         argMesh.Clear();
-        if ((m_end - m_start).sqrMagnitude < 1600f) return;
+        if (m_tip == null || !m_tip.enabled) return;
         Draw(argMesh, 4.5f, new Color(.12f, .08f, .06f, .84f));
         Draw(argMesh, 2.3f, color);
     }
 
     /// <summary>
-    /// 이차 베지어 곡선과 화살촉 그리기
+    /// 이차 베지어 곡선 그리기
     /// </summary>
     /// <param name="argMesh">UI 메시 버퍼</param>
     /// <param name="argWidth">화살표 선의 절반 너비</param>
     /// <param name="argColor">표시 색상</param>
     private void Draw(VertexHelper argMesh, float argWidth, Color argColor)
     {
-        // 거리가 가까우면 곡선 높이도 축소
+        // 곡선 양 끝의 좌표 차이
         Vector2 _diff = m_end - m_start;
-        Vector2 _offset = Vector2.up * Mathf.Min(m_lift, _diff.magnitude * .45f);
-        Vector2 _dir = (_diff - _offset * 2f).normalized;
-        Vector2 _end = m_end - _dir * 18f;
 
         // 곡선을 32구간으로 나눠 양쪽 정점 연결
         for (int _i = 0; _i <= 32; _i++)
         {
             // 곡선의 현재 점과 좌우 폭
             float _t = _i / 32f;
-            Vector2 _point = Vector2.Lerp(m_start, _end, _t) + 2f * _t * (1f - _t) * _offset;
-            Vector2 _side = Vector2.Perpendicular((_diff + (2f - 4f * _t) * _offset).normalized) * argWidth;
+            Vector2 _point = Vector2.Lerp(m_start, m_end, _t) + 2f * _t * (1f - _t) * m_offset;
+            Vector2 _side = Vector2.Perpendicular((_diff + (2f - 4f * _t) * m_offset).normalized) * argWidth;
             int _index = argMesh.currentVertCount;
             argMesh.AddVert(_point + _side, argColor, Vector2.zero);
             argMesh.AddVert(_point - _side, argColor, Vector2.zero);
@@ -80,12 +108,5 @@ public sealed class BattleLink : MaskableGraphic
             argMesh.AddTriangle(_index - 2, _index, _index - 1);
             argMesh.AddTriangle(_index - 1, _index, _index + 1);
         }
-        // 화살촉
-        int _tip = argMesh.currentVertCount;
-        Vector2 _wing = Vector2.Perpendicular(_dir) * (6f + argWidth * 1.5f);
-        argMesh.AddVert(_end + _wing, argColor, Vector2.zero);
-        argMesh.AddVert(m_end + _dir * argWidth, argColor, Vector2.zero);
-        argMesh.AddVert(_end - _wing, argColor, Vector2.zero);
-        argMesh.AddTriangle(_tip, _tip + 1, _tip + 2);
     }
 }

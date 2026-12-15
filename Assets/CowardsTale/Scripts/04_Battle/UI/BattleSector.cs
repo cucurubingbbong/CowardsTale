@@ -3,10 +3,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 파이 메뉴 버튼 표시와 마우스 강조
+/// 파이 메뉴 조각 선택과 마우스 강조
 /// </summary>
-[RequireComponent(typeof(CanvasRenderer))]
-public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPointerEnterHandler, IPointerExitHandler
+[RequireComponent(typeof(Button))]
+public sealed class BattleSector : MonoBehaviour, ICanvasRaycastFilter, IPointerEnterHandler, IPointerExitHandler
 {
     /// <summary>
     /// 오른쪽에서 반시계 방향으로 잰 중심각(도)
@@ -49,9 +49,27 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
     private Vector2 m_offset;
 
     /// <summary>
+    /// 조각의 입력 영역
+    /// </summary>
+    private RectTransform IsRect => (RectTransform)transform;
+
+    /// <summary>
     /// 중심에서 외곽까지의 거리
     /// </summary>
-    private float IsRadius => Mathf.Min(rectTransform.rect.width, rectTransform.rect.height) * .5f;
+    private float IsRadius => Mathf.Min(IsRect.rect.width, IsRect.rect.height) * .5f;
+
+    /// <summary>
+    /// 버튼 그림과 입력 각도 맞추기
+    /// </summary>
+    private void Awake()
+    {
+        if (m_span >= 360f) return;
+
+        // 위쪽부터 시계 방향으로 채우는 종이 그림
+        Image _face = (Image)GetComponent<Button>().targetGraphic;
+        _face.fillAmount = m_span / 360f;
+        _face.rectTransform.localRotation = Quaternion.Euler(0f, 0f, m_angle + m_span * .5f - 90f);
+    }
 
     /// <summary>
     /// 조각 강조 시작
@@ -79,20 +97,19 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
         // 부채꼴 중심 방향으로 밀어낼 거리
         Vector2 _direction = new Vector2(Mathf.Cos(_angle), Mathf.Sin(_angle));
         Vector2 _offset = _direction * Mathf.SmoothStep(0f, m_hoverDistance, m_progress);
-        rectTransform.anchoredPosition += _offset - m_offset;
+        IsRect.anchoredPosition += _offset - m_offset;
         m_offset = _offset;
     }
 
     /// <summary>
     /// 선택 직후 메뉴를 닫아도 원래 위치로 복귀
     /// </summary>
-    protected override void OnDisable()
+    private void OnDisable()
     {
-        if (m_progress > 0f) rectTransform.anchoredPosition -= m_offset;
+        if (m_progress > 0f) IsRect.anchoredPosition -= m_offset;
         m_offset = Vector2.zero;
         m_progress = 0f;
         m_pointed = false;
-        base.OnDisable();
     }
 
     /// <summary>
@@ -103,11 +120,9 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
     /// <returns>중앙과 버튼 사이의 틈을 제외한 영역인지</returns>
     public bool IsRaycastLocationValid(Vector2 argPoint, Camera argCamera)
     {
-        // 배경 원은 바깥으로 나온 자식 버튼의 입력도 허용
-        if (!raycastTarget) return true;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, argPoint, argCamera,
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(IsRect, argPoint, argCamera,
             out Vector2 _local)) return false;
-        _local -= rectTransform.rect.center;
+        _local -= IsRect.rect.center;
         return IsInside(_local) || (m_progress > 0f && IsInside(_local + m_offset));
     }
 
@@ -124,28 +139,5 @@ public sealed class BattleSector : MaskableGraphic, ICanvasRaycastFilter, IPoint
         float _distance = argPoint.magnitude;
         return _distance >= m_inner * _radius && _distance <= _radius
             && Mathf.Abs(Mathf.DeltaAngle(m_angle, _angle)) <= m_span * .5f;
-    }
-
-    /// <summary>
-    /// 안쪽과 바깥쪽 정점을 연결해 부채꼴 생성
-    /// </summary>
-    /// <param name="argMesh">UI 메시 버퍼</param>
-    protected override void OnPopulateMesh(VertexHelper argMesh)
-    {
-        argMesh.Clear();
-        // 호 길이에 따른 분할 수
-        int _steps = Mathf.CeilToInt(m_span / 3f);
-        for (int _i = 0; _i <= _steps; _i++)
-        {
-            // 한 구간의 양쪽 반지름
-            float _rad = (m_angle + m_span * ((float)_i / _steps - .5f)) * Mathf.Deg2Rad;
-            Vector2 _ray = new Vector2(Mathf.Cos(_rad), Mathf.Sin(_rad)) * IsRadius;
-            int _start = argMesh.currentVertCount;
-            argMesh.AddVert(rectTransform.rect.center + _ray * m_inner, color, Vector2.zero);
-            argMesh.AddVert(rectTransform.rect.center + _ray, color, Vector2.zero);
-            if (_i == 0) continue;
-            argMesh.AddTriangle(_start - 2, _start, _start - 1);
-            argMesh.AddTriangle(_start - 1, _start, _start + 1);
-        }
     }
 }
