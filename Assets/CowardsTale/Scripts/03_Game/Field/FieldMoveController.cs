@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 필드에서 플레이어의 이동을 처리합니다.
+/// 카메라 기준 필드 이동과 플레이어의 수평 속도 제어
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class FieldMoveController : MonoBehaviour
@@ -18,6 +18,16 @@ public class FieldMoveController : MonoBehaviour
     private Rigidbody m_rigidbody;
 
     /// <summary>
+    /// 이동과 방향별 SD에 공통으로 쓰는 카메라
+    /// </summary>
+    public Transform IsCameraTransform => m_cameraTransform;
+
+    /// <summary>
+    /// 정지 중에도 유지하는 월드 XZ 방향, 처음에는 -Z
+    /// </summary>
+    public Vector3 IsFacingDirection { get; private set; } = Vector3.back;
+
+    /// <summary>
     /// 이동에 필요한 컴포넌트를 초기화합니다.
     /// </summary>
     private void Awake()
@@ -25,21 +35,33 @@ public class FieldMoveController : MonoBehaviour
         m_rigidbody = GetComponent<Rigidbody>();
     }
 
+    /// <summary>
+    /// 물리 갱신마다 이동 속도 적용, 정지 중에는 마지막 방향 유지
+    /// </summary>
     private void FixedUpdate()
     {
-        if (InputManager.Instance == null)
-            return;
-
-        // 현재 이동 입력
-        Vector2 _input = InputManager.Instance.MoveInput;
+        // 대화나 메뉴가 열리면 이동 중단
+        InputManager _manager = InputManager.Instance;
+        Vector2 _input = _manager != null && _manager.CurrentState == InputState.Game
+            ? _manager.MoveInput : Vector2.zero;
 
         if (_input.sqrMagnitude <= 0.01f)
+        {
+            MovePlayer(Vector3.zero);
             return;
+        }
 
-        // 최종 이동 방향
-        Vector3 _direction = CalculateMoveDirection(_input);
+        IsFacingDirection = CalculateMoveDirection(_input);
+        MovePlayer(IsFacingDirection);
+    }
 
-        MovePlayer(_direction);
+    /// <summary>
+    /// 이동 제어 해제 시 남은 수평 속도 제거
+    /// </summary>
+    private void OnDisable()
+    {
+        if (m_rigidbody != null && !m_rigidbody.isKinematic)
+            MovePlayer(Vector3.zero);
     }
 
     /// <summary>
@@ -62,14 +84,14 @@ public class FieldMoveController : MonoBehaviour
     }
 
     /// <summary>
-    /// 지정된 방향으로 플레이어를 이동시킵니다.
+    /// 중력은 유지하고 수평 속도만 적용, 벽과의 접촉은 물리 엔진에서 처리
     /// </summary>
-    /// <param name="argDirection">플레이어의 이동 방향</param>
+    /// <param name="argDirection">월드 XZ 이동 방향, 정지 시 영벡터</param>
     private void MovePlayer(Vector3 argDirection)
     {
-        // 물리 갱신 주기당 이동량
-        Vector3 _movement = argDirection * m_moveSpeed * Time.fixedDeltaTime;
-
-        m_rigidbody.MovePosition(m_rigidbody.position + _movement);
+        // 초당 이동 거리
+        Vector3 _velocity = argDirection * m_moveSpeed;
+        _velocity.y = m_rigidbody.linearVelocity.y;
+        m_rigidbody.linearVelocity = _velocity;
     }
 }

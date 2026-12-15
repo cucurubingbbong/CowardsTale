@@ -1,0 +1,33 @@
+Woodland sprites
+
+Wenrexa, Assets Free Nature Sprites, CC0 1.0
+https://opengameart.org/content/assets-free-nature-sprites-trees-shrubs
+
+Kenney, Nature Kit 2.1, CC0 1.0
+https://kenney.nl/assets/nature-kit
+Only the isometric PNG sprites are used.
+
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Project name - original PNG
+Ash - WenrexaTrees/PNG/13.png
+Beech - WenrexaTrees/PNG/14.png
+Poplar - WenrexaTrees/PNG/07.png
+Maple - WenrexaTrees/PNG/05.png
+OldOak - WenrexaTrees/PNG/21.png
+Walnut - WenrexaTrees/PNG/23.png
+Stump - WenrexaTrees/PNG/15.png
+Bracken - WenrexaTrees/PNG/16.png
+Crown - WenrexaTrees/PNG/18.png
+Sedge - Isometric/grass_large_NE.png
+Leaf - Isometric/grass_leafsLarge_NE.png
+Holly - Isometric/plant_bushDetailed_NE.png
+Violet - Isometric/flower_purpleC_NE.png
+Bell - Isometric/flower_yellowB_NE.png
+Boulder - Isometric/stone_largeD_NE.png
+Slab - Isometric/stone_largeA_NE.png
+Stone - Isometric/stone_tallB_NE.png
+Chip - Isometric/stone_smallFlatB_NE.png
+Column - Isometric/statue_columnDamaged_NE.png
+Pillar - Isometric/statue_column_NE.png
+Block - Isometric/statue_block_NE.png
